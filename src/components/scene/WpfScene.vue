@@ -36,7 +36,6 @@ function toggleCoreDrive() {
 const pipeStates = corePipe.pipeStates
 const filledPipes = computed(() => Object.values(pipeStates.value).filter(pipe => pipe.filled).length)
 const flowingPipes = computed(() => Object.values(pipeStates.value).filter(pipe => pipe.flowing).length)
-const mediaById = new Map(MEDIA.map(item => [item.id, item]))
 const sceneLayers = computed(() => [
   { id: 'background', nodes: scene.value.nodes.filter(node => ['region', 'shape'].includes(node.kind)) },
   { id: 'equipment', nodes: scene.value.nodes.filter(node => !['region', 'shape'].includes(node.kind) && !(node.kind === 'valve' && /^rg00[123]$/i.test(node.deviceId || ''))) },
@@ -73,7 +72,6 @@ const stationType = computed(() => {
   return /车|船|岸|站/.test(station?.mode ?? '') ? station!.mode : station ? stationTypes[Math.max(0, Math.min(2, Math.round(station.value)))] ?? '加注车' : localStationType.value
 })
 const hoveredDevice = computed(() => hover.value ? deviceFor(hover.value.node) : undefined)
-const hoverPipe = computed(() => hover.value && ['pipe', 'hose'].includes(hover.value.node.kind) ? pipeStates.value[hover.value.node.id] : undefined)
 const hoverTitle = computed(() => hover.value ? nodeAttribute(hover.value.node, 'popupTitle', hoveredDevice.value?.name || hover.value.node.label || hover.value.node.command || '设备') : '')
 const hoverUnit = computed(() => hover.value ? nodeUnit(hover.value.node, hoveredDevice.value) : '')
 const hoverValue = computed(() => !hover.value || hoveredDevice.value?.noData === true ? undefined : nodeValue(hover.value.node, hoveredDevice.value))
@@ -96,7 +94,7 @@ function deviceFor(node: SceneNode): SceneDevice | undefined {
       return { id: node.deviceId, name: node.label || node.deviceId, kind: node.kind, value: value ?? Number.NaN, unit: value === undefined ? '' : '%', working: false, error: false, enabled: false, mode: '', min: 0, max: 100, noData: value === undefined }
     }
     if (original && revolutionSession.isRegistered(node.deviceId)) {
-      const active = runtime?.activeProcess != null && runtime.devices[node.deviceId] === true
+      const active = runtime?.devices[node.deviceId] === true
       return { ...original, value: active ? 100 : 0, working: active, ...(original.kind === 'hose' ? {connected: active} : {}) }
     }
     return original
@@ -224,8 +222,8 @@ function endPointer(event: PointerEvent) {
   window.setTimeout(() => { didDrag = false }, 0)
 }
 function activate(node: SceneNode) {
-  if (isInteractiveNode(node) && ['bunkering', 'bunkering-front'].includes(scene.value.id)) selectedNodeId.value = node.id
   if (didDrag) { didDrag = false; return }
+  selectedNodeId.value = canGlow(node) ? node.id : undefined
   hover.value = undefined
   menu.value = undefined
   if (!freeManual.value && node.kind === 'button' && deviceFor(node)?.enabled === false) return
@@ -239,7 +237,11 @@ function activate(node: SceneNode) {
   else if (node.command && node.kind !== 'control-button' && !['sensor', 'valve', 'pump', 'engine', 'tank', 'water-tank', 'balance-tank'].includes(node.kind)) emit('action', node.command, node)
   else if (isInteractiveNode(node)) emit('operate', node)
 }
+function selectComponent(node: SceneNode) {
+  if (!didDrag) selectedNodeId.value = canGlow(node) ? node.id : undefined
+}
 function symbolAction(command: string, node: SceneNode, value?: string | number | boolean) {
+  selectComponent(node)
   if (command === 'station-type' && typeof value === 'string') localStationType.value = value
   const attributes = { ...node.attributes }
   if (value !== undefined) {
@@ -250,16 +252,20 @@ function symbolAction(command: string, node: SceneNode, value?: string | number 
   emit('action', command, { ...node, commandParameter, attributes })
   menu.value = undefined
 }
+const isPipe = (node: SceneNode) => node.kind === 'pipe' || node.kind === 'hose'
+const canGlow = (node: SceneNode) => !isPipe(node) && isInteractiveNode(node)
 function enterNode(event: MouseEvent, node: SceneNode) {
+  if (isPipe(node)) return
   if (dragging.value || menu.value || !isInteractiveNode(node)) return
   hover.value = { node, ...localPoint(event) }
 }
 function focusNode(node: SceneNode) {
+  if (isPipe(node)) return
   hover.value = { node, x: transform.x + (node.x + node.width) * transform.scale, y: transform.y + node.y * transform.scale }
 }
 function rightClick(event: MouseEvent, node: SceneNode) {
   if (!isInteractiveNode(node)) return
-  if (['bunkering', 'bunkering-front'].includes(scene.value.id)) selectedNodeId.value = node.id
+  selectedNodeId.value = canGlow(node) ? node.id : undefined
   menu.value = { node, ...localPoint(event) }
   hover.value = undefined
 }
@@ -355,7 +361,7 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
       <span class="pipe-context" data-testid="pipe-context">{{ coreDrive ? '核心管道状态' : '流程停止 · 空管' }}</span>
     </div>
     <div ref="viewport" class="scene-viewport" :class="{ dragging, 'select-region': regionSelect }" tabindex="0" aria-label="工艺图画布，滚轮缩放，拖动平移，按0全图适配" @keydown="keydown" @mouseleave="hover = undefined">
-      <svg ref="svg" class="process-svg" :viewBox="`0 0 ${size.width} ${size.height}`" preserveAspectRatio="none" :data-running="running" @wheel.prevent="wheel" @pointerdown="beginPointer" @dblclick.self.prevent="doubleClick" @click.self="menu = undefined" @contextmenu.self.prevent="menu = undefined">
+      <svg ref="svg" class="process-svg" :viewBox="`0 0 ${size.width} ${size.height}`" preserveAspectRatio="none" :data-running="running" @wheel.prevent="wheel" @pointerdown="beginPointer" @dblclick.self.prevent="doubleClick" @click.self="menu = undefined; selectedNodeId = undefined" @contextmenu.self.prevent="menu = undefined">
         <defs>
           <linearGradient :id="`${uid}-pipe-h`" x1="0" y1="0" x2="0" y2="1"><stop offset=".1" stop-color="#cbcbcb" /><stop offset=".5" stop-color="white" /><stop offset=".8" stop-color="#cbcbcb" /></linearGradient>
           <linearGradient :id="`${uid}-pipe-v`" x1="0" y1="0" x2="1" y2="0"><stop offset=".1" stop-color="#cbcbcb" /><stop offset=".5" stop-color="white" /><stop offset=".8" stop-color="#cbcbcb" /></linearGradient>
@@ -365,17 +371,15 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
           <radialGradient :id="`${uid}-highlight`" cx=".3" cy=".3"><stop stop-color="white" /><stop offset=".7" stop-color="white" stop-opacity="0" /></radialGradient>
           <radialGradient :id="`${uid}-dial`"><stop stop-color="white" /><stop offset=".8" stop-color="#ebedef" /><stop offset="1" stop-color="#9ba3a7" /></radialGradient>
         </defs>
-        <rect :width="size.width" :height="size.height" fill="white" @dblclick.prevent="doubleClick" @click="menu = undefined" @contextmenu.prevent="menu = undefined" />
+        <rect :width="size.width" :height="size.height" fill="white" @dblclick.prevent="doubleClick" @click="menu = undefined; selectedNodeId = undefined" @contextmenu.prevent="menu = undefined" />
         <g :transform="`translate(${transform.x} ${transform.y}) scale(${transform.scale})`" class="diagram-content">
           <rect :width="scene.width" :height="scene.height" :fill="scene.background" @dblclick.prevent="doubleClick" @click="menu = undefined; selectedNodeId = undefined" @contextmenu.prevent="menu = undefined" />
           <template v-for="layer in sceneLayers" :key="layer.id">
             <PipeLayer v-if="layer.id === 'equipment'" :drawing="pipeDrawing" :states="pipeStates" />
-          <g v-for="node in layer.nodes" :key="node.id" :transform="nodeTransform(node)" :class="['scene-node', { interactive: isInteractiveNode(node), highlighted: isHighlighted(node), selected: selectedNodeId === node.id, faulted: deviceFor(node)?.error }]" :data-node-id="node.id" :data-device-id="node.deviceId" :data-runtime-device-id="deviceFor(node)?.id" :data-node-kind="node.kind" :data-pipe-id="pipeStates[node.id]?.pipeId" :data-blocked-by="pipeStates[node.id]?.blockedBy" :data-medium="pipeStates[node.id]?.medium" :data-filled="pipeStates[node.id]?.filled" :data-flowing="pipeStates[node.id]?.flowing" :role="isInteractiveNode(node) ? 'button' : undefined" :tabindex="isInteractiveNode(node) ? 0 : undefined" :aria-label="isInteractiveNode(node) ? ariaLabel(node) : undefined" :aria-disabled="!freeManual && deviceFor(node)?.enabled === false ? 'true' : undefined" @click.stop="activate(node)" @keydown.enter.stop.prevent="activate(node)" @keydown.space.stop.prevent="activate(node)" @mouseenter="enterNode($event, node)" @mousemove="enterNode($event, node)" @mouseleave="hover = undefined" @focus="focusNode(node)" @blur="hover = undefined" @contextmenu.stop.prevent="rightClick($event, node)">
+          <g v-for="node in layer.nodes" :key="node.id" :transform="nodeTransform(node)" :class="['scene-node', { interactive: isInteractiveNode(node), highlighted: isHighlighted(node), 'device-glow': canGlow(node) && ((hover && canGlow(hover.node) ? hover.node.id : selectedNodeId) === node.id), faulted: deviceFor(node)?.error }]" :data-node-id="node.id" :data-device-id="node.deviceId" :data-runtime-device-id="deviceFor(node)?.id" :data-node-kind="node.kind" :data-pipe-id="pipeStates[node.id]?.pipeId" :data-blocked-by="pipeStates[node.id]?.blockedBy" :data-medium="pipeStates[node.id]?.medium" :data-filled="pipeStates[node.id]?.filled" :data-flowing="pipeStates[node.id]?.flowing" :role="isInteractiveNode(node) ? 'button' : undefined" :tabindex="isInteractiveNode(node) ? 0 : undefined" :aria-label="isInteractiveNode(node) ? ariaLabel(node) : undefined" :aria-disabled="!freeManual && deviceFor(node)?.enabled === false ? 'true' : undefined" @click.capture="selectComponent(node)" @click.stop="activate(node)" @keydown.enter.stop.prevent="activate(node)" @keydown.space.stop.prevent="activate(node)" @mouseenter="enterNode($event, node)" @mousemove="enterNode($event, node)" @mouseleave="hover = undefined" @focus="focusNode(node)" @blur="hover = undefined" @contextmenu.stop.prevent="rightClick($event, node)">
             <rect v-if="isInteractiveNode(node)" class="node-hit-area" :x="node.width < 12 ? (node.width - 12) / 2 : 0" :y="node.height < 12 ? (node.height - 12) / 2 : 0" :width="Math.max(12, node.width)" :height="Math.max(12, node.height)" fill="transparent" />
             <SceneSymbol v-if="!['pipe', 'hose'].includes(node.kind)" :node="node" :device="deviceFor(node)" :running="running" :uid="uid" :station-type="stationType" :free-manual="freeManual" @action="(command, value) => symbolAction(command, node, value)" />
             <rect v-if="isHighlighted(node)" class="node-highlight" x="-4" y="-4" :width="Math.max(12, node.width) + 8" :height="Math.max(12, node.height) + 8" rx="5" fill="none" stroke="#004ea0" stroke-width="2.5" vector-effect="non-scaling-stroke" />
-            <rect v-if="selectedNodeId === node.id && ['bunkering', 'bunkering-front'].includes(scene.id)" class="selection-ring" x="-5" y="-5" :width="Math.max(12, node.width) + 10" :height="Math.max(12, node.height) + 10" rx="6" fill="none" stroke="#ff7a00" stroke-width="3" vector-effect="non-scaling-stroke" />
-            <rect v-if="selectedNodeId === node.id && ['bunkering', 'bunkering-front'].includes(scene.id)" class="selection-ring selection-ring-inner" x="-3" y="-3" :width="Math.max(12, node.width) + 6" :height="Math.max(12, node.height) + 6" rx="4" fill="none" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke" />
           </g>
           </template>
         </g>
@@ -385,9 +389,7 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
       <div v-if="hover && !menu && !dragging" class="node-tooltip" role="tooltip" :style="popupStyle">
         <div class="tooltip-title"><strong>{{ hover.node.deviceId || hover.node.label }}</strong><span :class="{ error: hoveredDevice?.error }">{{ hoveredDevice?.error ? '故障' : hoveredDevice?.enabled === false ? '禁用' : hoveredDevice?.working ? '运行' : '待机' }}</span></div>
         <p>{{ hoverTitle }}</p>
-        <div v-if="hoverPipe" class="tooltip-value"><span>{{ hoverPipe.filled ? mediaById.get(hoverPipe.medium)?.label : '空管 / 未填充' }}</span><small>{{ hoverPipe.flowing ? '流动中' : hoverPipe.filled ? '静态填充' : '无介质可达' }}</small></div>
-        <div v-else-if="hoveredDevice" class="tooltip-value">{{ hoverValue === undefined ? '—' : `${hoverValue.toFixed(2)} ${hoverUnit}` }}<span v-if="hoveredDevice.mode">{{ hoveredDevice.mode }}</span></div>
-        <small v-if="hoverPipe?.blockedBy">截止 / 阻断设备：{{ hoverPipe.blockedBy }}</small>
+        <div v-if="hoveredDevice" class="tooltip-value">{{ hoverValue === undefined ? '—' : `${hoverValue.toFixed(2)} ${hoverUnit}` }}<span v-if="hoveredDevice.mode">{{ hoveredDevice.mode }}</span></div>
         <small>单击操作 · 右键更多{{ nodeAttribute(hover.node, 'valveType') ? ` · ${nodeAttribute(hover.node, 'valveType')}` : '' }}</small>
       </div>
 
@@ -438,8 +440,11 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
 .scene-node:focus { outline: none; }
 .scene-node:focus-visible > .node-hit-area { stroke: #004ea0; stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .scene-node.faulted :deep(.symbol-valve), .scene-node.faulted :deep(.symbol-pump), .scene-node.faulted :deep(.symbol-engine) { filter: drop-shadow(0 0 2px #ed293950); }
-.node-highlight, .selection-ring { pointer-events: none; }
-.scene-node.selected > .selection-ring { opacity: 1; }
+.node-highlight { pointer-events: none; }
+/* A tight dark teal edge gives the broader cyan glow contrast on pale backgrounds. */
+.scene-node.device-glow :deep(.scene-symbol) {
+  filter: drop-shadow(0 0 2px #004e70) drop-shadow(0 0 4px #00749e) drop-shadow(0 0 10px #1490b4cc);
+}
 .node-tooltip { position: absolute; width: 248px; max-width: calc(100% - 20px); z-index: 4; padding: 10px 12px; border: 1px solid #77a4d3; border-radius: 5px; background: #f6fbfffa; color: #17354f; box-shadow: 0 3px 16px #20384d30; pointer-events: none; }
 .tooltip-title { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
 .tooltip-title strong { color: #004ea0; }

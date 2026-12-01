@@ -92,7 +92,7 @@ const coreAlarms = createAlarmProjection()
 revolutionSession.subscribe(runtime => {
   const last = runtime.events.at(-1)
   if (last?.type === 'started' || last?.type === 'stopped') state.alarms = coreAlarms.reset()
-  if (runtime.activeProcess) state.alarms = coreAlarms.update(runtime)
+  state.alarms = coreAlarms.update(runtime)
 })
 const activeAlarms = computed(() => state.alarms.filter(alarm => !alarm.acknowledged))
 const manualFlow = computed(() => workflows.find(flow => flow.id === state.manualFlowId))
@@ -163,11 +163,13 @@ function setDevice(deviceId: string, patch: Partial<DeviceState>, log = true): b
     }
     const requested = typeof patch.working === 'boolean' ? patch.working : Number(patch.value) > 0
     try {
-      if (!revolutionSession.runtime?.activeProcess) { notify('请先启动流程。', 'warning'); return false }
       revolutionSession.operate(deviceId, requested, log ? 'manual' : 'demo')
       ensureDevice(deviceId)
       if (!writeCoreDevice(state.devices as any, deviceId)) { notify(`${deviceId} 核心状态不可用，未应用操作。`, 'error'); return false }
-      if (log) record(`核心设备操作：${deviceId}`, deviceId, '信息', { working: requested, value: requested ? 100 : 0 })
+      if (log) {
+        record(`核心设备操作：${deviceId}`, deviceId, '信息', { working: requested, value: requested ? 100 : 0 })
+        if (!revolutionSession.runtime?.activeProcess) notify('自由操作，不计分。', 'info')
+      }
       return true
     } catch (error) {
       notify(`${deviceId} 核心拒绝操作：${error instanceof Error ? error.message : String(error)}`, 'error')

@@ -218,11 +218,19 @@ test('supported operation stores the exact Revolution settlement and blocks othe
   assert.equal(revolutionSession.runtime.activeProcess, null)
 })
 
-test('idle commands and unsupported faults do not change the core runtime', () => {
+test('idle exact-ID commands are core-owned, unscored and do not simulate faults', () => {
   const before = revolutionSession.initialize()
   assert.equal(before.activeProcess, null)
-  assert.equal(simulator.setDevice('V1002', {working:true}), false)
+  assert.equal(simulator.setDevice('v1002', {working:true}), false)
+  assert.equal(simulator.setDevice('V1002', {working:true}), true)
+  assert.equal(revolutionSession.runtime.devices.V1002, true)
+  assert.equal(revolutionSession.runtime.activeProcess, null)
+  assert.deepEqual(revolutionSession.derived.edges, {})
+  assert.equal(workspace.operationSettlement(), null)
+  assert.ok(simulator.state.toasts.some(row => row.message.includes('不计分')))
+  const opened = revolutionSession.runtime
   simulator.injectFault('V1002')
-  assert.equal(revolutionSession.runtime, before)
-  assert.ok(simulator.state.toasts.some(row => row.message.includes('不支持故障注入')))
+  assert.equal(revolutionSession.runtime, opened)
+  assert.equal(simulator.setDevice('V1002', {working:false}), true)
+  assert.equal(revolutionSession.runtime.devices.V1002, false)
 })

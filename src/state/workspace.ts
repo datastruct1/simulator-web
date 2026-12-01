@@ -17,14 +17,15 @@ const coreScore = shallowRef<ScoringSession>()
 let scoredOperation = ''
 let scoreEventCursor = 0
 function feedCoreScore(runtime: Runtime) {
-  if (!coreScore.value || data.activeOperation?.id !== scoredOperation) return
-  for (const event of runtime.events.slice(scoreEventCursor)) {
+  const events = runtime.events.slice(scoreEventCursor)
+  scoreEventCursor = runtime.events.length
+  if (!coreScore.value || data.activeOperation?.id !== scoredOperation || runtime.activeProcess !== coreScore.value.flowId) return
+  for (const event of events) {
     if (event.type === 'device-changed' && event.origin === 'manual') coreScore.value = applyEvent(coreScore.value, event)
   }
   if (runtime.events.at(-1)?.type === 'tick') {
     coreScore.value = applySensors(coreScore.value, Object.fromEntries(Object.values(runtime.sensors).map(value => [value.sensorId, value.valuePercentVv])), 'manual')
   }
-  scoreEventCursor = runtime.events.length
 }
 revolutionSession.subscribe(feedCoreScore)
 function operationSettlement(session = data.activeOperation) {

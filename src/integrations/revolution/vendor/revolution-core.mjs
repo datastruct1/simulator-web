@@ -209,7 +209,7 @@ function dispatch(state, command) {
   } else if (command.type === "device") {
     const flow = processes.find((x) => x.id === state.activeProcess);
     const allowed = flow?.stages.some((stage) => stage.equipment.includes(command.businessId)) || branchEquipment(state.activeProcess ?? "").includes(command.businessId) || sceneEquipmentIds(state.activeProcess ?? "").includes(command.businessId) || ["Rg001", "Rg002", "Rg003", "T101", "Engine01", "Engine02", "P101", "P102", "C1201"].includes(command.businessId);
-    if (!state.activeProcess || typeof command.active !== "boolean" || !["manual", "demo"].includes(command.origin) || !equipmentIds.has(command.businessId) || !allowed) throw Error("Invalid device command for process");
+    if (typeof command.active !== "boolean" || !["manual", "demo"].includes(command.origin) || !equipmentIds.has(command.businessId) || state.activeProcess !== null && !allowed) throw Error("Invalid device command for process");
     event = { seq, type: "device-changed", businessId: command.businessId, active: command.active, origin: command.origin };
   } else if (command.type === "pressure") {
     if (!state.activeProcess || typeof command.active !== "boolean") throw Error("Invalid pressure command");
