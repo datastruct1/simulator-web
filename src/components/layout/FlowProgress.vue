@@ -16,10 +16,12 @@ watch(() => state.flowId, () => { collapsed.value = false })
     <template v-if="!collapsed">
       <div class="progress-content">
         <div class="progress-top">{{ !frame ? '已停止' : state.paused ? '已暂停' : '正在运行' }}<strong v-if="frame">完成判据未确认</strong></div>
+        <p v-if="state.autoDemo && state.demoStepName" data-testid="demo-step">已演示：{{ state.demoStepName }}</p>
+        <p v-if="state.autoDemo && state.paused && state.demoPauseByDevice" role="status" data-testid="demo-manual-pause">已手动操作 {{ state.demoPauseByDevice }}，自动推进已暂停。</p>
         <div v-if="frame" class="step-preview"><div v-for="(stage, index) in frame.stages" :key="index" :class="{done: stage.ready}"><i/><span>{{ stage.name }} · {{ stage.ready ? '条件已满足' : '条件未满足' }}</span></div></div>
       </div>
       <footer>
-        <button v-if="frame" class="btn btn-sm" @click="state.paused = !state.paused">{{ state.paused ? '继续' : '暂停' }}</button>
+        <button v-if="frame" class="btn btn-sm" data-testid="demo-pause-resume" @click="state.paused = !state.paused; state.demoPauseByDevice = ''">{{ state.paused ? '继续' : '暂停' }}</button>
         <button class="btn btn-sm" @click="stopFlow(); state.flowId = ''">{{ frame ? '停止' : '收起' }}</button>
       </footer>
     </template>

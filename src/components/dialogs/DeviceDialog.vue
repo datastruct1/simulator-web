@@ -75,7 +75,6 @@ function loadDraft() {
     frozen: Boolean(view.frozen), setPressure: numberValue(view.setPressure, 1.5),
     min: view.min, max: view.max,
   })
-  if (isTriple.value && ![0, 25, 50, 75].includes(draft.value)) draft.value = 0
   original.value = clone(draft)
 }
 watch(() => state.modal?.payload, () => { activeTab.value = '操作控制'; loadDraft() }, { immediate: true })
@@ -205,6 +204,7 @@ function swapToBackup() {
         <button v-if="device.error || !device.enabled || device.frozen" class="btn btn-success" type="button" @click="resetDeviceFault">故障复位 / 解除锁定</button>
       </aside>
       <form class="device-controls card" @submit.prevent="apply(false)">
+        <div v-if="isValve" data-testid="live-valve-opening">当前开度：{{ device.value }}%</div>
         <div class="editor-note">下列为编辑草稿，点击“应用”后生效；取消不会改变设备。</div>
         <fieldset>
           <template v-if="isValve">

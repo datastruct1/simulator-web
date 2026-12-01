@@ -68,7 +68,9 @@ const state = reactive({
   stepIndex: 0,
   flowRunning: false,
   coreOwned: false,
-  autoDemo: true,
+  autoDemo: false,
+  demoPauseByDevice: '',
+  demoStepName: '',
   highlightId: '',
   muted: false,
   flashOff: false,
@@ -160,7 +162,10 @@ function setDevice(deviceId: string, patch: Partial<DeviceState>, log = true): b
     const requested = typeof patch.working === 'boolean' ? patch.working : Number(patch.value) > 0
     try {
       revolutionSession.operate(deviceId, requested, !log && revolutionSession.runtime?.activeProcess ? 'demo' : state.workspaces.activeAssessment?.kind === 'operation' && revolutionSession.runtime?.activeProcess ? 'manual' : 'free-manual')
-      if (log && state.autoDemo) state.paused = true
+      if (log && state.autoDemo) {
+        state.paused = true
+        state.demoPauseByDevice = deviceId
+      }
       ensureDevice(deviceId)
       if (!writeCoreDevice(state.devices as any, deviceId)) { notify(`${deviceId} 核心状态不可用，未应用操作。`, 'error'); return false }
       if (log) {
@@ -211,6 +216,7 @@ function advanceDemo() {
   const step = demoSteps[state.stepIndex]
   if (!step) return
   for (const businessId of step.equipment) revolutionSession.operate(businessId, true, 'demo')
+  state.demoStepName = step.name
   state.stepIndex++
 }
 function startFlow(flowId: string, auto = true, confirmed = false): boolean {
@@ -243,6 +249,8 @@ function startFlow(flowId: string, auto = true, confirmed = false): boolean {
       state.coreOwned = true
       state.flowId = flowId; state.stepIndex = 0; state.flowRunning = true; state.autoDemo = auto; state.paused = false; state.highlightId = ''; state.manualAutoStart = false
       state.elapsed = 0
+      state.demoPauseByDevice = ''
+      state.demoStepName = ''
       demoElapsed = 0
       demoSteps = (coreProcesses.find(p => p.id === flowId)?.stages ?? []).flatMap(stage => stage.order === 'sequence' ? stage.equipment.map(id => ({name:stage.name,equipment:[id]})) : [{name:stage.name,equipment:stage.equipment}])
       if (auto) {
@@ -266,6 +274,8 @@ function stopFlow() {
   if (state.flowId) record(`结束操作：${currentFlow.value?.name || state.flowId}`)
   state.flowRunning = false
   state.autoDemo = false
+  state.demoPauseByDevice = ''
+  state.demoStepName = ''
   state.highlightId = ''
 }
 function injectFault(_deviceId: string, _message?: string) { notify('核心尚不支持故障注入。', 'info') }

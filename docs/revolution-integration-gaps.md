@@ -1,8 +1,8 @@
-# Revolution 集成缺口
+# Revolution integration gaps
 
-- 全部 10 张工艺图消费核心边帧。未解析或状态冲突的管段保持空管，不推导物理流量及端口连通性。
-- 设备操作要求完全一致的核心位号；无活动流程时允许自由开关，但不自动启动、不计分、无管道拓扑。正式流程仍受核心门控；不做模糊匹配或旧模拟器兜底。当前仅支持核心定义的开关，不支持比例控制、故障注入或自动切泵。
-- 未提供测量的仪表显示 `—`，报警不馈入缺失读数；无告警不能证明安全。手工检查表作为记录保留，旧自动风险判断已删除。
-- 操作评分取 `ScoringSession` 结算，理论题把选项集合编码为核心比较规则。自编场景、无对应核心定义的操作题和未恢复的旧评分会话显示未评估，不生成分数。旧历史成绩仍可查询，进行中的核心评分尚未支持刷新恢复。
-- 旧流程/路由表保留为展示、历史兼容和映射资料，不驱动本地推进或管道求解。图表是展示层，不执行告警判断。
-- 旧求解器与旧评分器专用单测随实现退出；已用核心入口、核心/宿主启停、考核结算、只读/拒绝以及全场景投影用例验证新契约。测试数量变化不代表原有旧行为重新通过。
+- Core supports 11 process definitions and stable qualitative edges. At reset all valves start closed; edges do not flow until pressure/source and authored device gates allow it. Several flows have no direct engine, pressure or source topology. They start and expose their derived edge frame, but report zero flowing edges until supported gate conditions are met; no motion is fabricated.
+- Demo opens only equipment explicitly listed in each core process stage. Group stages open together; sequence stages advance one declared item per hold interval. Core does not specify numerical actuator opening degree; the presentation projects its boolean switch state as fully open/closed, not an inferred analog position.
+- Manual operation during demo pauses advancement. Direct flow selection invokes host confirmation; acceptance stops and resets the old process before starting the selected one.
+- A custom dialog may author a default slider value that is not a core-owned state. Core-owned rendering reads the runtime boolean as the only active/open state; the dialog draft is not applied until the user confirms. Missing/unsupported proportional settings remain unassessed.
+- Supported operation scoring feeds only manual-origin core events into `ScoringSession`; demo-origin events are excluded. Unsupported custom scenes remain unassessed. Alarm rules/acknowledgement come from `AlarmSession`; fault injection is disabled. Missing sensor readings do not clear alarms or imply normal operation.
+- One page-local scene entry may still expose legacy workflow metadata for hints, but old local workflow/device mutation, synthetic sensor changes, and old pipe solver are not called by the core-owned process path. Remaining old operation behavior is not a scoring fallback: it returns unassessed.
