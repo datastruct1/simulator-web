@@ -1,3 +1,5 @@
+import { revolutionSession } from '../../integrations/revolution/session'
+import { coreSwitch } from '../../integrations/revolution/viewModel'
 import { sensorDefinitions, valveDefinitions, deviceKindLabels, type SensorDefinition } from '../../data/tools'
 import { useSimulator } from '../../state/simulator'
 import type { DeviceState } from '../../types/simulator'
@@ -29,6 +31,7 @@ export function deviceView(id: string, kind?: string, name?: string): DeviceStat
     id, value: 0, unit: sensor?.unit ?? (actualKind === 'valve' ? '%' : ''),
     working: false, error: false, enabled: true, mode: '手动', min: sensor?.min ?? 0, max: sensor?.max ?? 100,
     ...existing,
+    ...(['valve', 'hose', 'pump', 'fan', 'engine', 'heater', 'station', 'control-button', 'knob', 'slider', 'checkbox', 'input'].includes(actualKind) ? coreSwitch(revolutionSession.derived, id) : {}),
     kind: actualKind,
     name: existing?.name && existing.name !== existing.id ? existing.name : title,
     // Definitions supply defaults, never overwrite values/units/ranges edited in central state.

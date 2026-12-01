@@ -2,7 +2,7 @@
  * Single entry point for embedding the Revolution core into a host UI (e.g. the FlowForge pilot).
  * The host must not re-implement topology or scoring; it only renders the values returned here.
  */
-export { initialRuntime, dispatch, replay } from './runtime';
+export { initialRuntime, dispatch, replay, isDeviceAllowedForProcess, equipmentIds } from './runtime';
 export type { Runtime, Event, Command } from './runtime';
 export { deriveRuntime } from './derivedRuntime';
 export type { DerivedState } from './derivedRuntime';

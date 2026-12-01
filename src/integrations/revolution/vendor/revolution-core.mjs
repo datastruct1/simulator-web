@@ -1,3 +1,126 @@
+const sceneSwitchIds = [
+  "A1201",
+  "A1701",
+  "B11",
+  "B12",
+  "C01",
+  "C1201",
+  "C1401",
+  "C1701",
+  "C1702",
+  "D1101",
+  "D1201",
+  "D1202",
+  "D1203",
+  "D1207",
+  "D1208",
+  "D1411",
+  "D1412",
+  "D1421",
+  "D1422",
+  "D1501",
+  "D1502",
+  "D1603",
+  "D1604",
+  "Engine01",
+  "Engine02",
+  "FanForPit1ABackup",
+  "FanForPit2ABackup",
+  "FanForPit7ABackup",
+  "FanFor燃料准备间",
+  "FanFor燃料隔离空仓通风系统",
+  "FuelStation",
+  "H1201",
+  "H1230",
+  "H1231",
+  "H1241",
+  "H1242",
+  "H1243",
+  "H1301",
+  "H1302",
+  "H1401",
+  "H1402",
+  "H1403",
+  "H1404",
+  "H1405",
+  "H1406",
+  "H1411",
+  "H1412",
+  "H1421",
+  "H1422",
+  "H1423",
+  "H1432",
+  "H1442",
+  "H1501",
+  "H1502",
+  "H1503",
+  "H1710",
+  "H1711",
+  "H1712",
+  "HE101",
+  "HE401",
+  "M1001",
+  "M1002",
+  "M1003",
+  "M1004",
+  "M1005",
+  "M1006",
+  "M1101",
+  "M1102",
+  "M1201",
+  "M1301",
+  "M1302",
+  "M1601",
+  "M1602",
+  "NC1101",
+  "P1001",
+  "P101",
+  "P102",
+  "P201",
+  "P202",
+  "P401",
+  "P402",
+  "Rg001",
+  "Rg002",
+  "Rg003",
+  "V1001",
+  "V1002",
+  "V1004",
+  "V1101",
+  "V1102",
+  "V1201",
+  "V1202",
+  "V1203",
+  "V1205",
+  "V1206",
+  "V1207",
+  "V1210",
+  "V1214",
+  "V1231",
+  "V1232",
+  "V1301",
+  "V1302",
+  "V1303",
+  "V1304",
+  "V1401",
+  "V1402",
+  "V1403",
+  "V1404",
+  "V1501",
+  "V1502",
+  "V1503",
+  "V1601",
+  "V1602",
+  "V1603",
+  "V1604",
+  "V1605",
+  "V1606",
+  "V1608",
+  "V1609",
+  "V1701",
+  "V1702",
+  "V1703"
+];
 const INITIAL_STATIC_MEASUREMENTS = Object.freeze({ "T101.level": null, "T102.level": null, "glycol.temperature": null });
 function keepMeasurements(values) {
   return values;
@@ -101,12 +224,12 @@ const branches = {
   cooling: [{ id: "cooling.secondary", name: "冷水支路", medium: "cold-water", sourceLabel: "冷水供应", sinkLabel: "冷水支路末端", valves: ["H1401", "H1402"], inlets: ["H1401"], outlets: ["H1402"], pump: "P402", primary: ["V1401", "V1402", "V1403", "P401"], evidence: "user-confirmed", physicalFlow: false }],
   heating: [{ id: "heating.secondary", name: "热水支路", medium: "hot-water", sourceLabel: "热水供应", sinkLabel: "热水支路末端", valves: ["H1403", "H1404", "H1405", "H1406"], inlets: ["H1403", "H1404"], outlets: ["H1405", "H1406"], pump: "P402", primary: ["V1401", "V1402", "V1403", "P401"], evidence: "user-confirmed", physicalFlow: false }]
 };
-const sceneEquipment = {
+const sceneEquipment$1 = {
   "bunkering": ["V1609", "V1601", "V1602", "V1603", "V1604", "V1608", "M1601", "M1602", "D1603", "D1604", "V1605", "V1606", "Pm61", "Pm62", "Do201", "Do202", "Do203", "P1001", "P1002"],
   "bunkering-purge": ["V1609", "V1601", "V1602", "V1603", "V1604", "V1608", "M1601", "M1602", "D1603", "D1604", "V1605", "V1606", "Pm61", "Pm62", "Do201", "Do202", "Do203", "P1001", "P1002", "FuelStation", "ShoreTank", "Pm63", "Pm64", "Rg001", "Rg002", "Rg003"]
 };
 function sceneEquipmentIds(processId) {
-  return [...sceneEquipment[processId] ?? []];
+  return [...sceneEquipment$1[processId] ?? []];
 }
 function branchEquipment(processId) {
   return [...new Set((branches[processId] ?? []).flatMap((b) => [...b.pump ? [b.pump] : [], ...b.valves, ...b.primary ?? []]))];
@@ -193,23 +316,27 @@ function applyManualProcedureEvent(state, businessId, active) {
   const step = active && sequential[state.step] === businessId ? state.step + 1 : state.step;
   return Object.freeze({ processId: state.processId, step, lastBusinessId: businessId, violations: Object.freeze(violations), complete: false });
 }
-const equipmentIds = /* @__PURE__ */ new Set([...processes.flatMap((p) => p.stages.flatMap((s) => s.equipment)), ...processes.flatMap((p) => branchEquipment(p.id)), "Rg001", "Rg002", "Rg003", "T101", "Engine01", "Engine02", "C1201", "D1202", "P102", "V1232", "M1302", "V1202", "C1201", "H1423", "H1231", "H1230", "V1605"]);
+const equipmentIds = /* @__PURE__ */ new Set([...sceneSwitchIds, ...processes.flatMap((p) => p.stages.flatMap((s) => s.equipment)), ...processes.flatMap((p) => branchEquipment(p.id)), "Rg001", "Rg002", "Rg003", "T101", "Engine01", "Engine02", "C1201", "D1202", "P102", "V1232", "M1302", "V1202", "C1201", "H1423", "H1231", "H1230", "V1605"]);
 const freeze = (activeProcess, pressure, devices, inventory, sensors, measurements, procedureState, events) => Object.freeze({ activeProcess, pressure, devices: Object.freeze(devices), inventory: Object.freeze(inventory), sensors, measurements, procedureState, events: Object.freeze(events.map((e) => Object.freeze(e.type === "started" && e.preset ? { ...e, preset: Object.freeze({ ...e.preset }) } : { ...e }))) });
 const initialRuntime = () => freeze(null, false, {}, {}, initialSensors(), INITIAL_STATIC_MEASUREMENTS, null, []);
+function isDeviceAllowedForProcess(processId, businessId) {
+  const flow = processes.find((p) => p.id === processId);
+  return Boolean(flow?.stages.some((stage) => stage.equipment.includes(businessId)) || branchEquipment(processId).includes(businessId) || sceneEquipmentIds(processId).includes(businessId) || ["Rg001", "Rg002", "Rg003", "T101", "Engine01", "Engine02", "P101", "P102", "C1201"].includes(businessId));
+}
 function dispatch(state, command) {
   const seq = state.events.length + 1;
   let event;
   if (command.type === "start") {
     if (state.activeProcess) throw Error("Stop active process before starting another");
     if (!processes.some((p) => p.id === command.processId)) throw Error("Unknown process");
+    if (command.processId === "manual") throw Error("Manual mode has no process topology");
     if (command.statePolicy !== "preserve" && command.statePolicy !== "reset" && command.statePolicy !== "preset") throw Error("Explicit state policy required");
     if (command.statePolicy === "preset" && (!command.preset || Object.entries(command.preset).some(([k, v]) => !equipmentIds.has(k) || typeof v !== "boolean"))) throw Error("Invalid preset");
     if (command.statePolicy !== "preset" && command.preset !== void 0) throw Error("Unexpected preset");
     event = command.statePolicy === "preset" ? { seq, type: "started", processId: command.processId, statePolicy: "preset", preset: Object.freeze({ ...command.preset }) } : { seq, type: "started", processId: command.processId, statePolicy: command.statePolicy };
   } else if (command.type === "device") {
-    const flow = processes.find((x) => x.id === state.activeProcess);
-    const allowed = flow?.stages.some((stage) => stage.equipment.includes(command.businessId)) || branchEquipment(state.activeProcess ?? "").includes(command.businessId) || sceneEquipmentIds(state.activeProcess ?? "").includes(command.businessId) || ["Rg001", "Rg002", "Rg003", "T101", "Engine01", "Engine02", "P101", "P102", "C1201"].includes(command.businessId);
-    if (typeof command.active !== "boolean" || !["manual", "demo"].includes(command.origin) || !equipmentIds.has(command.businessId) || state.activeProcess !== null && !allowed) throw Error("Invalid device command for process");
+    const allowed = command.origin === "free-manual" || state.activeProcess !== null && (command.origin === "manual" || isDeviceAllowedForProcess(state.activeProcess, command.businessId));
+    if (typeof command.active !== "boolean" || !["manual", "demo", "free-manual"].includes(command.origin) || !equipmentIds.has(command.businessId) || !allowed) throw Error("Invalid device command for process");
     event = { seq, type: "device-changed", businessId: command.businessId, active: command.active, origin: command.origin };
   } else if (command.type === "pressure") {
     if (!state.activeProcess || typeof command.active !== "boolean") throw Error("Invalid pressure command");
@@ -243,7 +370,7 @@ function replay(events) {
     else if (e.type === "pressure-changed" && typeof e.active === "boolean" && Object.keys(e).length === 3) command = { type: "pressure", active: e.active };
     else if (e.type === "tick" && typeof e.deltaSeconds === "number" && Number.isFinite(e.deltaSeconds) && Object.keys(e).length === 3) command = { type: "tick", deltaSeconds: e.deltaSeconds };
     else if (e.type === "stopped" && Object.keys(e).length === 2) command = { type: "stop" };
-    else if (e.type === "device-changed" && typeof e.businessId === "string" && typeof e.active === "boolean" && (e.origin === "manual" || e.origin === "demo") && Object.keys(e).length === 5) command = { type: "device", businessId: e.businessId, active: e.active, origin: e.origin };
+    else if (e.type === "device-changed" && typeof e.businessId === "string" && typeof e.active === "boolean" && (e.origin === "manual" || e.origin === "demo" || e.origin === "free-manual") && Object.keys(e).length === 5) command = { type: "device", businessId: e.businessId, active: e.active, origin: e.origin };
     else throw Error("Invalid event");
     state = dispatch(state, command);
   }
@@ -338,7 +465,7 @@ function deriveRuntime(state, options = { stopView: "clear" }) {
     edges = Object.fromEntries(branches2.flatMap((b) => Object.entries(b.segments ?? {})));
   }
   const evidence = id === "shore-inerting" ? "user-confirmed" : id === "bunkering-purge" ? "user-confirmed" : id === "bunkering" ? "handbook-text" : id === "ship-inerting" ? "wpf-gate" : id === "shore-discharge" ? "old-web-candidate" : "wpf-gate";
-  return Object.freeze({ processId: id, evidence, scoreEligible: false, physicalFlow: false, stages: id ? evaluateProcedure(id, id, state.devices, state.inventory, state.pressure) : null, branches: Object.freeze(branches2), edges: Object.freeze(edges), completion: "unconfirmed", preserveFillIsNotPhysicalResidue: true });
+  return Object.freeze({ processId: id, devices: state.devices, evidence, scoreEligible: false, physicalFlow: false, stages: id ? evaluateProcedure(id, id, state.devices, state.inventory, state.pressure) : null, branches: Object.freeze(branches2), edges: Object.freeze(edges), completion: "unconfirmed", preserveFillIsNotPhysicalResidue: true });
 }
 const rule = (r) => Object.freeze(r);
 const wpfPlaybooks = Object.freeze([
@@ -395,6 +522,129 @@ const wpfProblems = Object.freeze({
   "甲醇流量泵失效": Object.freeze([]),
   "船载惰化": Object.freeze(["step0:LessThan Do101 missing target value"])
 });
+const sceneEquipment = [
+  "A1201",
+  "A1701",
+  "B11",
+  "B12",
+  "C01",
+  "C1201",
+  "C1401",
+  "C1701",
+  "C1702",
+  "D1101",
+  "D1201",
+  "D1202",
+  "D1203",
+  "D1207",
+  "D1208",
+  "D1411",
+  "D1412",
+  "D1421",
+  "D1422",
+  "D1501",
+  "D1502",
+  "D1603",
+  "D1604",
+  "Engine01",
+  "Engine02",
+  "FanForPit1ABackup",
+  "FanForPit2ABackup",
+  "FanForPit7ABackup",
+  "FanFor燃料准备间",
+  "FanFor燃料隔离空仓通风系统",
+  "FuelStation",
+  "H1201",
+  "H1230",
+  "H1231",
+  "H1241",
+  "H1242",
+  "H1243",
+  "H1301",
+  "H1302",
+  "H1401",
+  "H1402",
+  "H1403",
+  "H1404",
+  "H1405",
+  "H1406",
+  "H1411",
+  "H1412",
+  "H1421",
+  "H1422",
+  "H1423",
+  "H1432",
+  "H1442",
+  "H1501",
+  "H1502",
+  "H1503",
+  "H1710",
+  "H1711",
+  "H1712",
+  "HE101",
+  "HE401",
+  "M1001",
+  "M1002",
+  "M1003",
+  "M1004",
+  "M1005",
+  "M1006",
+  "M1101",
+  "M1102",
+  "M1201",
+  "M1301",
+  "M1302",
+  "M1601",
+  "M1602",
+  "NC1101",
+  "P1001",
+  "P101",
+  "P102",
+  "P201",
+  "P202",
+  "P401",
+  "P402",
+  "Rg001",
+  "Rg002",
+  "Rg003",
+  "V1001",
+  "V1002",
+  "V1004",
+  "V1101",
+  "V1102",
+  "V1201",
+  "V1202",
+  "V1203",
+  "V1205",
+  "V1206",
+  "V1207",
+  "V1210",
+  "V1214",
+  "V1231",
+  "V1232",
+  "V1301",
+  "V1302",
+  "V1303",
+  "V1304",
+  "V1401",
+  "V1402",
+  "V1403",
+  "V1404",
+  "V1501",
+  "V1502",
+  "V1503",
+  "V1601",
+  "V1602",
+  "V1603",
+  "V1604",
+  "V1605",
+  "V1606",
+  "V1608",
+  "V1609",
+  "V1701",
+  "V1702",
+  "V1703"
+];
 const V1101 = "燃料舱氮气吹扫阀";
 const D1101 = "燃料舱氮气吹扫止回阀";
 const V1102 = "燃料舱出口阀";
@@ -616,7 +866,7 @@ const legacy = {
   RG003
 };
 const names = legacy;
-const equipment = Object.freeze([.../* @__PURE__ */ new Set([...processes.flatMap((p) => p.stages.flatMap((s) => s.equipment)), ...processes.flatMap((p) => branchEquipment(p.id)), ...processes.flatMap((p) => sceneEquipmentIds(p.id)), "Rg001", "Rg002", "Rg003", "T101", "Engine01", "Engine02"])].sort().map((businessId) => Object.freeze({ id: `device.tag.${businessId.toLowerCase()}`, businessId, legacyName: names[businessId] ?? null, kind: businessId === "T101" || businessId === "FuelStation" || businessId === "ShoreTank" || /^Pm|^Do/.test(businessId) ? "unknown" : /^P\d+$/.test(businessId) ? "pump" : /^Rg\d+$/.test(businessId) ? "hose" : /^[VMDHCR]\d+$/.test(businessId) ? "valve" : "unknown", identityStatus: "provisional" })));
+const equipment = Object.freeze([.../* @__PURE__ */ new Set([...processes.flatMap((p) => p.stages.flatMap((s) => s.equipment)), ...processes.flatMap((p) => branchEquipment(p.id)), ...processes.flatMap((p) => sceneEquipmentIds(p.id)), ...sceneEquipment, "Rg001", "Rg002", "Rg003", "T101", "Engine01", "Engine02"])].sort().map((businessId) => Object.freeze({ id: `device.tag.${businessId.toLowerCase()}`, businessId, legacyName: names[businessId] ?? null, kind: businessId === "T101" || businessId === "FuelStation" || businessId === "ShoreTank" || /^Pm|^Do/.test(businessId) ? "unknown" : /^P\d+$/.test(businessId) ? "pump" : /^Rg\d+$/.test(businessId) ? "hose" : /^[VMDHCR]\d+$/.test(businessId) ? "valve" : "unknown", identityStatus: "provisional" })));
 const assessmentDeviceCategories = Object.freeze({
   ...Object.fromEntries(equipment.map((e) => [e.businessId, "device"])),
   Lit101: "sensor",
@@ -1076,8 +1326,8 @@ function chainHits(pair, chain, edgeIdOf) {
 function bunkeringHits(pair, flowId) {
   const [from, to] = pair;
   const hits = [
-    ...chainHits(pair, inletTags[flowId], (index) => `${flowId}.pipe.inlet.${index + 1}`),
-    ...chainHits(pair, ventTags, (index) => `${flowId}.pipe.vent.${index + 1}`)
+    ...chainHits(pair, inletTags[flowId], (index) => `${flowId}.pipe.inlet.${index + 2}`),
+    ...chainHits(pair, ventTags, (index) => `${flowId}.pipe.vent.${index + 2}`)
   ];
   const inletLast = inletTags[flowId][inletTags[flowId].length - 1];
   const ventLast = ventTags[ventTags.length - 1];
@@ -1813,6 +2063,7 @@ export {
   deriveRuntime,
   dispatch,
   equipment,
+  equipmentIds,
   feedAlarm,
   feedAlarms,
   flowEdgeRequirements,
@@ -1822,6 +2073,7 @@ export {
   inertingComplete,
   inertingCompletion,
   initialRuntime,
+  isDeviceAllowedForProcess,
   listOperatingConditions,
   lit101AlarmLevel,
   methanolSupplyBranches,

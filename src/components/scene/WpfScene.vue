@@ -6,7 +6,7 @@ import PipeLayer from './PipeLayer.vue'
 import { buildPipingGeometry } from './pipingGeometry'
 import { useBunkeringCore } from '../../integrations/revolution/useBunkeringCore'
 import { revolutionSession } from '../../integrations/revolution/session'
-import { readCoreMeasurement } from '../../integrations/revolution/viewModel'
+import { coreSwitch, readCoreMeasurement } from '../../integrations/revolution/viewModel'
 import { MEDIA } from '../../data/piping'
 import { getScene, isInteractiveNode, nodeAttribute, nodeUnit, nodeValue, normalizedDeviceId } from './scenes'
 
@@ -33,6 +33,7 @@ const coreDrive = computed(() => !!corePipe.runtime.value?.activeProcess)
 function toggleCoreDrive() {
   if (coreDrive.value) revolutionSession.dispatch({ type: 'pressure', active: !corePipe.runtime.value?.pressure })
 }
+const missingHoses = computed(() => [...new Set(revolutionSession.derived?.stages?.stages.flatMap(stage => stage.missing) ?? [])].filter(id => /^Rg00[123]$/.test(id) && !revolutionSession.derived?.devices[id]))
 const pipeStates = corePipe.pipeStates
 const filledPipes = computed(() => Object.values(pipeStates.value).filter(pipe => pipe.filled).length)
 const flowingPipes = computed(() => Object.values(pipeStates.value).filter(pipe => pipe.flowing).length)
@@ -93,23 +94,20 @@ function deviceFor(node: SceneNode): SceneDevice | undefined {
       const value = runtime && readCoreMeasurement(runtime, node.deviceId)
       return { id: node.deviceId, name: node.label || node.deviceId, kind: node.kind, value: value ?? Number.NaN, unit: value === undefined ? '' : '%', working: false, error: false, enabled: original?.enabled ?? node.attributes?.enabled !== false, mode: original?.mode ?? '', min: original?.min ?? 0, max: original?.max ?? 100, noData: value === undefined }
     }
-    if (original && revolutionSession.isRegistered(node.deviceId)) {
-      const active = runtime?.devices[node.deviceId] === true
-      return { ...original, value: active ? 100 : 0, working: active, ...(original.kind === 'hose' ? {connected: active} : {}) }
-    }
+    if (original) return { ...original, ...coreSwitch(revolutionSession.derived, node.deviceId) }
     return original
   })()
   if (node.kind === 'button' && /^Pump(?:Start|StopCommamd)/.test(node.command || '')) return lookup.value[normalizedDeviceId('WaterControlPanel')]
   if (node.kind === 'hose' && nodeAttribute(node, 'material') === 'Soft' && scene.value.id === 'overview') {
     const id = ({ '29': 'Rg001', '34': 'Rg002', '52': 'Rg003' } as Record<string, string>)[nodeAttribute(node, 'pipeId')]
-    if (id) return lookup.value[normalizedDeviceId(id)]
+    if (id) { const hose = lookup.value[normalizedDeviceId(id)]; if (hose) return { ...hose, ...coreSwitch(revolutionSession.derived, id) } }
   }
   const device = display
   const ids = node.attributes?.linkedDevices
   if (Array.isArray(ids)) {
     const linked = ids.map(id => lookup.value[normalizedDeviceId(String(id))]).filter((value): value is SceneDevice => !!value)
     const base = device ?? linked[0]
-    if (base) return { ...base, working: linked.some(value => value.working), error: linked.some(value => value.error) }
+    if (base) return { ...base, working: ids.some(id => coreSwitch(revolutionSession.derived, String(id)).working), error: linked.some(value => value.error) }
   }
   return device
 }
@@ -226,7 +224,6 @@ function activate(node: SceneNode) {
   selectedNodeId.value = canGlow(node) ? node.id : undefined
   hover.value = undefined
   menu.value = undefined
-  if (!freeManual.value && node.kind === 'button' && deviceFor(node)?.enabled === false) return
   const destination = nodeAttribute(node, 'navigateId')
   if (destination) emit('navigate', destination)
   else if (node.kind === 'hose' && nodeAttribute(node, 'material') === 'Soft' && deviceFor(node)) {
@@ -356,9 +353,10 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
     </div>
     <div class="pipe-legend" aria-label="管道介质图例" data-testid="pipe-legend">
       <button v-if="coreDrive" type="button" class="btn btn-sm" :aria-pressed="corePipe.runtime.value?.pressure" @click="toggleCoreDrive">{{ corePipe.runtime.value?.pressure ? '关闭仿真驱动' : '开启仿真驱动' }}</button>
+      <button v-for="hose in missingHoses" :key="hose" type="button" class="btn btn-sm" @click="emit('action', 'SoftPipeConnect', { ...scene.nodes[0]!, commandParameter: Number(hose.slice(-1)) - 1 })">连接软管 {{ hose }}</button>
       <span v-for="medium in MEDIA.filter(item => item.id !== 'empty')" :key="medium.id" class="medium-key" :data-medium="medium.id"><i :style="{ backgroundColor: medium.color }" />{{ medium.label }}</span>
       <span class="pipe-fill-summary" data-testid="pipe-fill-summary">{{ filledPipes }} segments filled · {{ flowingPipes }} flowing <template v-if="['bunkering','bunkering-front'].includes(scene.id)">· mapped {{ corePipe.counts.value.mapped }}/{{ corePipe.counts.value.total }}</template></span>
-      <span class="pipe-context" data-testid="pipe-context">{{ coreDrive ? '核心管道状态' : '流程停止 · 空管' }}</span>
+      <span class="pipe-context" data-testid="pipe-context">{{ !coreDrive ? '流程停止 · 空管' : !Object.keys(revolutionSession.derived?.edges ?? {}).length ? '该流程暂无拓扑，管道不流动' : !corePipe.runtime.value?.pressure ? '驱动关闭 · 开启驱动并接通设备后查看流动' : '核心管道状态' }}</span>
     </div>
     <div ref="viewport" class="scene-viewport" :class="{ dragging, 'select-region': regionSelect }" tabindex="0" aria-label="工艺图画布，滚轮缩放，拖动平移，按0全图适配" @keydown="keydown" @mouseleave="hover = undefined">
       <svg ref="svg" class="process-svg" :viewBox="`0 0 ${size.width} ${size.height}`" preserveAspectRatio="none" :data-running="running" @wheel.prevent="wheel" @pointerdown="beginPointer" @dblclick.self.prevent="doubleClick" @click.self="menu = undefined; selectedNodeId = undefined" @contextmenu.self.prevent="menu = undefined">

@@ -12,7 +12,7 @@ export type Command = Readonly<{
     type: 'device';
     businessId: string;
     active: boolean;
-    origin: 'manual' | 'demo';
+    origin: 'manual' | 'demo' | 'free-manual';
 }> | Readonly<{
     type: 'pressure';
     active: boolean;
@@ -37,7 +37,7 @@ export type Event = Readonly<{
     type: 'device-changed';
     businessId: string;
     active: boolean;
-    origin: 'manual' | 'demo';
+    origin: 'manual' | 'demo' | 'free-manual';
 }> | Readonly<{
     seq: number;
     type: 'pressure-changed';
@@ -66,5 +66,6 @@ export type Runtime = Readonly<{
     events: readonly Event[];
 }>;
 export declare const initialRuntime: () => Runtime;
+export declare function isDeviceAllowedForProcess(processId: string, businessId: string): boolean;
 export declare function dispatch(state: Runtime, command: Command): Runtime;
 export declare function replay(events: readonly Event[]): Runtime;

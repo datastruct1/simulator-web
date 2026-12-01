@@ -18,7 +18,6 @@ import { useWorkspace } from './state/workspace'
 import IlabConnection from './components/layout/IlabConnection.vue'
 import type { SceneNode } from './types/scene'
 import { revolutionSession } from './integrations/revolution/session'
-import { isRevolutionDeviceId } from './integrations/revolution/deviceIds'
 
 // Explicit imports let typecheck/build catch missing pages instead of failing on click.
 const WpfScene = defineAsyncComponent(() => import('./components/scene/WpfScene.vue'))
@@ -33,6 +32,7 @@ const { state, navigate, openModal, closeModal, ensureDevice, setDevice, record,
 const ilab = useIlab()
 const internalTest = useInternalTest()
 const manualActive = computed(isFreeManual)
+const coreModeLabel = computed(() => state.autoDemo ? '演示（不计分）' : state.workspaces.activeAssessment?.kind === 'operation' ? '操作考核' : '自由操作（不计分）')
 const isScene = computed(() => pages.some(page => page.id === state.page))
 const workspace = computed(() => ({ teacher: TeacherWorkspace, student: StudentWorkspace, exam: ExamWorkspace, editor: SceneEditor } as Record<string, Component>)[state.page])
 const modalWidth = computed(() => state.modal?.type === 'device' ? 740 : state.modal?.type === 'confirm' ? 460 : state.modal?.type === 'speed' ? 420 : state.modal?.type === 'inventory' ? 1300 : 1150)
@@ -43,10 +43,7 @@ function operate(node: SceneNode) {
   if (item.command && !item.deviceId) { action(item.command, node); return }
   const deviceId = item.deviceId || item.id
   if (!deviceId) return
-  if (!isRevolutionDeviceId(deviceId) || !revolutionSession.isRegistered(deviceId)) {
-    notify(`${deviceId} 未登记为核心可控设备，只读展示。`, 'info')
-    return
-  }
+
   const device = ensureDevice(deviceId, item.kind, item.label || deviceId)
   openModal('device', `${device.id} · 设备操作`, { id: device.id, node, kind: item.kind })
 }
@@ -198,11 +195,12 @@ onBeforeUnmount(() => { stopClock?.(); document.removeEventListener('keydown', k
     <div v-if="internalTest.state.enabled" role="status" style="background:#fff3cd;color:#633f00;text-align:center;padding:5px">内部测试模式 · 测试用户 · 会话 {{ internalTest.state.sessionId }} · 不上传实验空间</div>
     <HeaderToolbar /><PageNavigation />
     <main class="main-view" :class="{ 'workspace-view': !isScene }">
+      <div v-if="isScene && state.coreOwned" class="core-mode-banner" data-testid="core-mode">{{ coreModeLabel }}</div>
       <WpfScene v-if="isScene" :scene-id="state.page" :core-owned="state.coreOwned" :devices="state.devices" :flow-id="manualActive ? '__manual__' : state.flowId" :manual-flow-id="state.manualFlowId" :running="state.flowRunning && !state.paused" :highlight-id="state.autoDemo || state.workspaces.activeAssessment?.mode === 'exam' ? '' : state.highlightId" @navigate="navigate" @operate="operate" @action="action" />
       <SafetyChecklist v-else-if="state.page === 'safety'" />
       <component :is="workspace" v-else-if="workspace" />
       <div v-else class="empty-state">请选择工艺页面或训练模块。</div>
-      <FlowProgress v-if="isScene && !state.autoDemo && state.workspaces.activeAssessment?.mode !== 'exam'" />
+      <FlowProgress v-if="isScene && state.workspaces.activeAssessment?.mode !== 'exam'" />
       <ManualSafetyPanel v-if="isScene" />
       <div v-if="isScene && manualActive" class="manual-status" role="status" data-testid="manual-status"><div class="manual-identity"><UiIcon name="Wrench" :size="19" /><div><strong>手动操作模式</strong><small>{{ manualActivity }}</small></div></div><span class="manual-run-state">{{ state.paused ? '已暂停' : '运行中' }}</span><button class="btn btn-sm" @click="state.paused = !state.paused">{{ state.paused ? '继续' : '暂停' }}</button><button class="btn btn-sm" @click="stopFlow">退出手动操作</button></div>
     </main>

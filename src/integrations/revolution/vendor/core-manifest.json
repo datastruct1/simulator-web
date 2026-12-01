@@ -1,9 +1,9 @@
 {
   "artifact": "dist-core/revolution-core.mjs",
   "sourceProject": "D:/revolution",
-  "sha256": "3142a3a5a905f89c45c851dcfc6182baf46316974482511d220716fcd9f3dc46",
-  "sizeBytes": 360404,
-  "lastSynchronizedUtc": "2026-12-01T01:25:24.025212+00:00",
+  "sha256": "4db10d0f58e0c15f540121238d343a4d8bbd98672a0b7d76a20087f169975f38",
+  "sizeBytes": 363677,
+  "lastSynchronizedUtc": "2026-12-01T03:02:36.9896337Z",
   "coreBuild": "npm run build:core",
   "declarationBuild": "typescript compiler emitted core/embed.d.ts; full relative type tree copied to vendor/types",
   "policy": "Distribution artifact only; no core source copied or locally patched."

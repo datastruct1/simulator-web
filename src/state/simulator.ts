@@ -6,7 +6,6 @@ import type { Alarm, DeviceChanges, DeviceState, ModalState, OperationLog } from
 import { createDevice, inferDeviceKind, isDeviceId, validateSnapshot } from './deviceMetadata'
 import { revolutionSession, writeCoreDevice } from '../integrations/revolution/session'
 import { processes as coreProcesses } from '../integrations/revolution/core/index'
-import { isRevolutionDeviceId } from '../integrations/revolution/deviceIds'
 
 const STORAGE = 'simulator_web.settings.v1'
 const defaultSettings = {
@@ -152,10 +151,7 @@ function ensureDevice(deviceId: string, kind = inferDeviceKind(deviceId), name?:
 function setDevice(deviceId: string, patch: Partial<DeviceState>, log = true): boolean {
   // In a core-owned run, route actions through the core on every scene.
   {
-    if (!isRevolutionDeviceId(deviceId) || !revolutionSession.isRegistered(deviceId)) {
-      notify(`${deviceId} 未登记为核心可控设备，只读展示。`, 'info')
-      return false
-    }
+    if (!deviceId) return false
     const hasOperation = patch.working !== undefined || patch.value !== undefined
     if (!hasOperation || Object.keys(patch).some(key => !['working', 'value', 'connected', 'id', 'name', 'kind', 'mode', 'unit', 'direction', 'valveType'].includes(key))) {
       notify(`${deviceId} 当前仅支持核心开关操作；其它属性只读。`, 'warning')
@@ -163,7 +159,8 @@ function setDevice(deviceId: string, patch: Partial<DeviceState>, log = true): b
     }
     const requested = typeof patch.working === 'boolean' ? patch.working : Number(patch.value) > 0
     try {
-      revolutionSession.operate(deviceId, requested, log ? 'manual' : 'demo')
+      revolutionSession.operate(deviceId, requested, !log && revolutionSession.runtime?.activeProcess ? 'demo' : state.workspaces.activeAssessment?.kind === 'operation' && revolutionSession.runtime?.activeProcess ? 'manual' : 'free-manual')
+      if (log && state.autoDemo) state.paused = true
       ensureDevice(deviceId)
       if (!writeCoreDevice(state.devices as any, deviceId)) { notify(`${deviceId} 核心状态不可用，未应用操作。`, 'error'); return false }
       if (log) {
@@ -207,7 +204,16 @@ export const safetyGateEnabled: boolean = false
 function startManual(flowId = state.manualFlowId) {
   return startFlow(flowId, true)
 }
-function startFlow(flowId: string, auto = true): boolean {
+let demoElapsed = 0
+let demoSteps: {name:string; equipment:readonly string[]}[] = []
+const demoHoldSeconds = 2
+function advanceDemo() {
+  const step = demoSteps[state.stepIndex]
+  if (!step) return
+  for (const businessId of step.equipment) revolutionSession.operate(businessId, true, 'demo')
+  state.stepIndex++
+}
+function startFlow(flowId: string, auto = true, confirmed = false): boolean {
   if (auto && state.flowRunning && !state.autoDemo && !state.flowId) {
     notify('请先退出手动操作，再启动流程演示。', 'warning')
     return false
@@ -228,10 +234,21 @@ function startFlow(flowId: string, auto = true): boolean {
   if (flowId === 'stop') { stopFlow(); return true }
   if (!assessment?.customScene && coreProcesses.some(process => process.id === flowId)) {
     try {
+      if (auto && !confirmed && revolutionSession.runtime?.activeProcess) {
+        openModal('confirm', '切换流程演示', {message: `结束当前流程并重置设备，再启动「${flow.name}」？`, confirmLabel: '切换流程', action: () => startFlow(flowId, auto, true)})
+        return false
+      }
       if (revolutionSession.runtime?.activeProcess) revolutionSession.stop()
       revolutionSession.start(flowId)
       state.coreOwned = true
-      state.flowId = flowId; state.stepIndex = 0; state.flowRunning = true; state.autoDemo = false; state.paused = false; state.highlightId = ''; state.manualAutoStart = false
+      state.flowId = flowId; state.stepIndex = 0; state.flowRunning = true; state.autoDemo = auto; state.paused = false; state.highlightId = ''; state.manualAutoStart = false
+      state.elapsed = 0
+      demoElapsed = 0
+      demoSteps = (coreProcesses.find(p => p.id === flowId)?.stages ?? []).flatMap(stage => stage.order === 'sequence' ? stage.equipment.map(id => ({name:stage.name,equipment:[id]})) : [{name:stage.name,equipment:stage.equipment}])
+      if (auto) {
+        revolutionSession.dispatch({type:'pressure', active:true})
+        advanceDemo()
+      }
       if (state.speed <= 0) state.speed = 1
       navigate(flow.page); closeModal(); record(`Revolution core start: ${flow.name}`); notify(`${flow.name} 已由 Revolution 核心启动。`, 'success')
       return true
@@ -248,6 +265,7 @@ function stopFlow() {
   if (isFreeManual()) state.manualAutoStart = false
   if (state.flowId) record(`结束操作：${currentFlow.value?.name || state.flowId}`)
   state.flowRunning = false
+  state.autoDemo = false
   state.highlightId = ''
 }
 function injectFault(_deviceId: string, _message?: string) { notify('核心尚不支持故障注入。', 'info') }
@@ -304,6 +322,7 @@ function reset() {
   if (simulationLocked()) return
   stopFlow()
   state.coreOwned = false
+  revolutionSession.reset()
   state.devices = makeInitialDevices()
   state.elapsed = 0
   state.flowId = ''
@@ -330,8 +349,17 @@ function tickSimulation(delta = 1) {
   if (!state.loggedIn || state.paused || state.speed <= 0) return
   if (!revolutionSession.runtime?.activeProcess) return
   if (state.workspaces.activeAssessment?.kind === 'operation' && state.autoDemo) { state.paused = true; notify('检测到自动演示切换，已暂停；自动操作不计入手动考核。', 'warning'); return }
-  state.elapsed += delta * state.speed
-  if (revolutionSession.runtime?.activeProcess) revolutionSession.dispatch({ type: 'tick', deltaSeconds: Math.min(3600, delta * state.speed) })
+  if (!Number.isFinite(delta) || delta < 0) return
+  const deltaSeconds = Math.min(3600, delta * state.speed)
+  state.elapsed += deltaSeconds
+  revolutionSession.dispatch({ type: 'tick', deltaSeconds })
+  if (state.autoDemo && state.stepIndex < demoSteps.length) {
+    demoElapsed += deltaSeconds
+    if (demoElapsed >= demoHoldSeconds) {
+      demoElapsed = 0
+      try { advanceDemo() } catch (error) { state.paused = true; notify(String(error), 'error') }
+    }
+  }
 }
 function startClock() {
   if (!clock) clock = setInterval(() => tickSimulation(1), 1000)

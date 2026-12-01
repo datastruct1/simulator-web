@@ -20,3 +20,8 @@ export function readCoreMeasurement(runtime: Runtime, id: string): number | unde
   const value = typeof sensor === 'number' ? sensor : sensor?.valuePercentVv
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
+
+export function coreSwitch(frame: DerivedState | undefined, id: string) {
+  const working = frame?.devices[id] === true
+  return { working, value: working ? 100 : 0, connected: working }
+}

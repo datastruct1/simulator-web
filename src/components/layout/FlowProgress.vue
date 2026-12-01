@@ -12,7 +12,7 @@ watch(() => state.flowId, () => { collapsed.value = false })
 
 <template>
   <aside v-if="state.flowId && currentFlow && state.workspaces.activeAssessment?.mode !== 'exam'" class="flow-progress" :class="{ collapsed }" aria-label="流程状态">
-    <header @click="collapsed = !collapsed"><UiIcon name="Workflow" :size="16"/><strong>{{ currentFlow.name }}</strong><UiIcon :name="collapsed ? 'ChevronUp' : 'ChevronDown'" :size="15"/></header>
+    <header @click="collapsed = !collapsed"><UiIcon name="Workflow" :size="16"/><strong>{{ currentFlow.name }} · {{ state.autoDemo ? '演示（不计分）' : state.workspaces.activeAssessment?.kind === 'operation' ? '考核' : '手动' }}</strong><UiIcon :name="collapsed ? 'ChevronUp' : 'ChevronDown'" :size="15"/></header>
     <template v-if="!collapsed">
       <div class="progress-content">
         <div class="progress-top">{{ !frame ? '已停止' : state.paused ? '已暂停' : '正在运行' }}<strong v-if="frame">完成判据未确认</strong></div>

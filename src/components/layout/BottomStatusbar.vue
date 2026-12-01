@@ -23,7 +23,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
     <div class="status-divider" />
     <button class="speed-status" @click="openModal('speed', '速度控制')"><UiIcon :name="state.paused ? 'Pause' : 'Play'" :size="14" /><span>运行倍速</span><strong>{{ state.paused ? '暂停' : `${state.speed.toFixed(1)}x` }}</strong><UiIcon name="ChevronUp" :size="11" /></button>
     <div class="status-divider" />
-    <div class="process-status" data-testid="current-process"><span>当前进程</span><strong>{{ isFreeManual() ? `${manualActivity} · ${state.paused ? '暂停' : '运行中'}` : state.flowRunning ? currentFlow?.name || '操作运行中' : state.flowId ? '流程已完成' : '就绪 · 开阀自动运行' }}</strong></div>
+    <div class="process-status" data-testid="current-process"><span>当前进程</span><strong>{{ isFreeManual() ? `${manualActivity} · ${state.paused ? '暂停' : '运行中'}` : state.flowRunning ? currentFlow?.name || '操作运行中' : state.flowId ? '流程已完成' : '就绪 · 自由操作不计分' }}</strong></div>
     <div class="time-status"><span>模拟时间</span><strong class="digital">{{ clock }}</strong></div>
   </footer>
 </template>

@@ -2,6 +2,7 @@ import { evaluateProcedure } from './procedure';
 import type { Runtime } from './runtime';
 export type DerivedState = Readonly<{
     processId: string | null;
+    devices: Runtime['devices'];
     evidence: 'user-confirmed' | 'handbook-text' | 'wpf-gate' | 'old-web-candidate' | 'model-self-test';
     scoreEligible: false;
     physicalFlow: false;

@@ -19,7 +19,7 @@ let scoreEventCursor = 0
 function feedCoreScore(runtime: Runtime) {
   const events = runtime.events.slice(scoreEventCursor)
   scoreEventCursor = runtime.events.length
-  if (!coreScore.value || data.activeOperation?.id !== scoredOperation || runtime.activeProcess !== coreScore.value.flowId) return
+  if (simulator.state.autoDemo || !coreScore.value || data.activeOperation?.id !== scoredOperation || runtime.activeProcess !== coreScore.value.flowId) return
   for (const event of events) {
     if (event.type === 'device-changed' && event.origin === 'manual') coreScore.value = applyEvent(coreScore.value, event)
   }
@@ -355,7 +355,7 @@ function activateOperation(launch: OperationLaunch) {
     steps: flow.steps.map((step, index) => ({ id: `${launch.id}-step-${index}`, name: step.name, description: step.description, deviceId: step.deviceId || '', rules: clone(step.rules), maxScore: launch.maxScore * (step.rules.reduce((sum, rule) => sum + Math.max(0, rule.weight ?? 1), 0) || 1) / totalWeight })),
     completedSteps: [], observedStepIndex: 0, recordedOps: [], lastLogId: simulator.state.logs[0]?.id || '', runtimeEvents: {}, activeStateIds: launch.scene?.mode === 'state' ? [launch.scene.states.find(state => state.kind === 'initial')!.id, ...launch.scene.initialActiveStates] : [],
     stoppedStateIds: [], disabledStateIds: [], finished: false, autoDemoDetected: false, runReady: true }
-  if (simulator.state.coreOwned) {
+  if (simulator.state.coreOwned && !simulator.state.autoDemo) {
     scoredOperation = session.id
     scoreEventCursor = revolutionSession.runtime?.events.length ?? 0
     try { coreScore.value = createScoringSession(flow.id) } catch { coreScore.value = undefined }
