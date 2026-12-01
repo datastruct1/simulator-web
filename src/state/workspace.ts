@@ -6,7 +6,7 @@ import { builtinMaterials, createSeedQuestions, WORKSPACE_SCHEMA } from '../data
 import type { AssessmentMode, DeviceProperty, OperationLaunch, OperationSession, ReturnPage, SceneDefinition, TheorySession, WorkspaceFile, WorkspacePaper, WorkspaceQuestion, WorkspaceScore, WorkspaceState, WorkspaceStudent, WorkspaceTask } from '../data/workspace'
 import { safetyGateEnabled, useSimulator } from './simulator'
 import { asObject, clone, downloadBlob, downloadText, emptyScene, isoNow, makeCsv, matches, newId, normalisePaper, normaliseQuestion, normaliseScene, normaliseStudent, round, safeName, sceneFromWorkflow, shuffled, validateQuestion, validateScene } from '../components/workspace/lib/domain'
-import { makeScore, theoryDetails } from '../components/workspace/lib/assessment'
+import { makeScore, theorySettlement } from '../components/workspace/lib/assessment'
 import { getFile, removeStoredFile, storeFile } from '../components/workspace/lib/files'
 import { decodeWorkspace, readWorkspace, writeWorkspace } from '../components/workspace/lib/storage'
 import { useIlab } from './ilab'
@@ -314,7 +314,8 @@ function submitTheory(reason: 'manual' | 'timeout' = 'manual'): WorkspaceScore |
   const session = data.activeTheory
   if (!session) return null
   if (session.deadlineAt && Math.max(Date.now(), now.value) >= session.deadlineAt) reason = 'timeout'
-  const score = makeScore(session, 'theory', theoryDetails(session), reason, reason === 'timeout' ? session.deadlineAt ?? Date.now() : Date.now())
+  const result = theorySettlement(session)
+  const score = makeScore(session, 'theory', result.details, reason, reason === 'timeout' ? session.deadlineAt ?? Date.now() : Date.now(), result.score)
   data.activeTheory = null; finishScore(score, session.returnPage); return score
 }
 interface OperationOptions { operationId: string; title?: string; mode?: AssessmentMode; returnPage?: ReturnPage; durationMinutes?: number; taskId?: string; scoreVisible?: boolean; scene?: SceneDefinition; maxScore?: number; passPercent?: number; flowId?: string; taskDeadlineAt?: number }
@@ -440,7 +441,7 @@ function submitOperation(reason: 'manual' | 'timeout' = 'manual'): WorkspaceScor
   if (session.deadlineAt && Math.max(Date.now(), now.value) >= session.deadlineAt) reason = 'timeout'
   const settlement = operationSettlement(session)
   if (!settlement) { fail('未评估：当前会话没有可用的核心评分记录。'); cancelAssessment(); return null }
-  const score = makeScore(settlement ? { ...session, maxScore: settlement.maxScore } : session, 'operation', scoreDetails(session), reason, reason === 'timeout' ? session.deadlineAt ?? Date.now() : Date.now())
+  const score = makeScore(settlement ? { ...session, maxScore: settlement.maxScore } : session, 'operation', scoreDetails(session), reason, reason === 'timeout' ? session.deadlineAt ?? Date.now() : Date.now(), settlement.finalScore)
   if (settlement) {
     score.score = settlement.finalScore
     score.passed = settlement.maxScore > 0 && settlement.finalScore / settlement.maxScore * 100 >= session.passPercent

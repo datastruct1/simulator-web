@@ -3,8 +3,7 @@ import { computed, reactive, watch } from 'vue'
 import { initialDevices, pageAliases, pages, presets, workflows } from '../data/catalog'
 import { sensorDefinitions } from '../data/tools'
 import type { Alarm, DeviceChanges, DeviceState, ModalState, OperationLog } from '../types/simulator'
-import { createDevice, inferDeviceKind, isDeviceId, validateSnapshot } from './engine'
-import { evaluateManualSafety, type ManualSafetyWarning } from './manualSafety'
+import { createDevice, inferDeviceKind, isDeviceId, validateSnapshot } from './deviceMetadata'
 import { revolutionSession, writeCoreDevice } from '../integrations/revolution/session'
 import { processes as coreProcesses } from '../integrations/revolution/core/index'
 import { isRevolutionDeviceId } from '../integrations/revolution/deviceIds'
@@ -77,7 +76,7 @@ const state = reactive({
   toasts: [] as { id: string; message: string; tone: string }[],
   snapshots: [] as any[],
   workspaces: {} as Record<string, any>,
-  manualWarnings: [] as ManualSafetyWarning[],
+  manualWarnings: [] as { id: string; title: string; message: string }[],
   manualAutoStart: true,
   manualFlowId: 'bunkering',
   manualFlowExplicit: false,
@@ -136,16 +135,6 @@ function setManualFlow(flowId: string): boolean {
   state.manualFlowExplicit = true
   record(`手动工艺切换为 ${flow.name}：沿用演示方向和介质，不载入工况、不自动开阀`)
   return true
-}
-let previousManualWarnings = new Set<string>()
-function refreshManualWarnings() {
-  if (!isFreeManual()) { state.manualWarnings = []; previousManualWarnings.clear(); return }
-  const warnings = evaluateManualSafety(state.devices, state.safetyComplete)
-  const added = warnings.filter(warning => !previousManualWarnings.has(warning.id))
-  state.manualWarnings = warnings
-  previousManualWarnings = new Set(warnings.map(warning => warning.id))
-  for (const warning of added) record(`自由操作安全提示（不拦截）：${warning.title} · ${warning.message}`, warning.deviceIds[0] || '', '警告')
-  if (added.length) notify(`安全提示：${added[0]!.title}${added.length > 1 ? `，另有 ${added.length - 1} 项，详见安全提示面板` : ''}。仅提醒，可继续操作。`, 'info')
 }
 function simulationLocked() {
   const active = state.workspaces.activeAssessment
@@ -353,7 +342,6 @@ watch(() => state.settings, value => {
 watch(() => state.checklist, () => {
   if (state.safetyComplete && !state.requiredSafetyKeys.every(key => state.checklist[key])) state.safetyComplete = false
 }, { deep: true })
-watch(() => [isFreeManual(), state.devices, state.safetyComplete], refreshManualWarnings, { deep: true })
 try {
   const saved = JSON.parse(localStorage.getItem('simulator_web.snapshots.v1') || '[]')
   if (Array.isArray(saved)) state.snapshots = saved.slice(0, 20).filter(item => { try { validateSnapshot(item); return true } catch { return false } })

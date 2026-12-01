@@ -1,8 +1,8 @@
-# Revolution integration gaps
+# Revolution 集成缺口
 
-- The archive contains 10 process drawings (2 bunkering + 8 others). All use the Revolution edge frame. Missing edges or conflicting candidates remain empty. The model is qualitative; physical flow rate and unproven port/terminal connectivity are not inferred.
-- Device commands require an explicitly started core process, an exact registered business ID and reducer acceptance. The former unrestricted, idle-auto-start, alias-based operations and automatic device presets are no longer live behavior. Binary commands do not model proportional openings or fault injection.
-- On the process drawings unsupported measurements are unavailable (`—`). The core currently provides its oxygen readings, but not dynamic tank level, temperature or pressures for the missing instruments. Alarm input is limited to the readings supplied by the runtime; absence does not imply normal operation. The old threshold calculator and automatic fault actions are not used.
-- Supported operation assessments consume core manual events and use ScoringSession settlement. Existing history and theory quizzes remain separate. Legacy custom scene execution and legacy-only operation assessments (including `pump-failure`) have no matching core definition and are shown as not evaluated; historical partial assessments cannot be converted to a core score. Persistence of an in-progress core score across reload is not implemented.
-- `pipingEngine.ts` and `pipeVisual.ts` are no longer called by the production drawing path. Historical regression tests still import them. The old synthetic clock and local workflow advancement are removed from the live path; the clock now sends core ticks only.
-- Batch 5 verification: type check and Vite build pass; the full suite is not green (347 passed, 15 failed). Existing `manual-mode.test.mjs` and `workspace.test.mjs` assertions still require old contracts such as idle auto-start, fault-driven backup switching, custom-scene scoring and WPF-only scoring. These assertions were not skipped or weakened.
+- 全部 10 张工艺图消费核心边帧。未解析或状态冲突的管段保持空管，不推导物理流量及端口连通性。
+- 设备需要显式启动流程和完全一致的核心位号；没有自动开阀启动、模糊匹配或旧模拟器兜底。当前仅支持核心定义的开关，不支持比例控制、故障注入或自动切泵。
+- 未提供测量的仪表显示 `—`，报警不馈入缺失读数；无告警不能证明安全。手工检查表作为记录保留，旧自动风险判断已删除。
+- 操作评分取 `ScoringSession` 结算，理论题把选项集合编码为核心比较规则。自编场景、无对应核心定义的操作题和未恢复的旧评分会话显示未评估，不生成分数。旧历史成绩仍可查询，进行中的核心评分尚未支持刷新恢复。
+- 旧流程/路由表保留为展示、历史兼容和映射资料，不驱动本地推进或管道求解。图表是展示层，不执行告警判断。
+- 旧求解器与旧评分器专用单测随实现退出；已用核心入口、核心/宿主启停、考核结算、只读/拒绝以及全场景投影用例验证新契约。测试数量变化不代表原有旧行为重新通过。

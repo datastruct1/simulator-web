@@ -1,6 +1,6 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { pages, workflows } from '../../../data/catalog'
-import { isDeviceId, validateSnapshot } from '../../../state/engine'
+import { isDeviceId, validateSnapshot } from '../../../state/deviceMetadata'
 import { questionTypes, propertyLabels, logicLabels } from '../../../data/workspace'
 import type { Comparator, LocalFlowRule, LocalWorkload, SceneAction, SceneCondition, SceneDefinition, WorkspacePaper, WorkspaceQuestion, WorkspaceStudent } from '../../../data/workspace'
 
@@ -46,10 +46,7 @@ export function shuffled<T>(items: T[]): T[] {
 }
 export const answerLetters = (question: WorkspaceQuestion, ids: string[]) => question.options.flatMap((option, index) => ids.includes(option.id) ? [String.fromCharCode(65 + index)] : []).join('、') || '未作答'
 export const correctIds = (question: WorkspaceQuestion) => question.options.filter(option => option.correct).map(option => option.id)
-export const answerIsCorrect = (question: WorkspaceQuestion, ids: string[]) => {
-  const expected = correctIds(question)
-  return ids.length === expected.length && expected.every(id => ids.includes(id))
-}
+
 
 export function downloadBlob(filename: string, blob: Blob) {
   const url = URL.createObjectURL(blob), link = document.createElement('a')

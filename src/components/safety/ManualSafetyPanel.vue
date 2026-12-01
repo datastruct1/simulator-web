@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useSimulator } from '../../state/simulator'
-import { MEDIA, pipingTopology } from '../../data/piping'
+import { processes } from '../../integrations/revolution/core/index'
 import UiIcon from '../common/UiIcon.vue'
 
 const { state, isFreeManual, navigate, manualFlow, setManualFlow } = useSimulator()
@@ -21,7 +21,7 @@ const handbookFlows = [
   { label: '水乙二醇降温', id: 'cooling' },
 ]
 const showCurrentFlow = computed(() => !handbookFlows.some(flow => flow.id === state.manualFlowId))
-const media = computed(() => [...new Set(pipingTopology.flowProfiles[state.manualFlowId]?.activePipes.map(pipe => pipe.medium) || [])].map(id => MEDIA.find(medium => medium.id === id)?.label || id).join(' / ') || '无流动介质')
+const media = computed(() => processes.find(flow => flow.id === state.manualFlowId)?.medium ?? '—')
 const pageNames: Record<string, string> = { overview: '系统总览', nitrogen: '氮气供应', 'bunkering-front': '加注前端', bunkering: '甲醇加注', 'fuel-tank': '燃料舱', lfss: '燃料准备间', engine: '发动机舱', water: '冷热水', recovery: '回收撬块' }
 const flowPages = computed(() => {
   const id = state.manualFlowId
@@ -54,7 +54,7 @@ const flowPages = computed(() => {
         <article v-for="warning in state.manualWarnings" :key="warning.id" :data-manual-warning="warning.id">
           <h4>{{ warning.title }}</h4><p>{{ warning.message }}</p>
         </article>
-        <p v-if="!state.manualWarnings.length" class="no-warnings">当前已建模检查未发现风险；不等于符合全部真实作业规范。</p>
+        <p v-if="!state.manualWarnings.length" class="no-warnings">安全风险未评估；请按作业检查表核对。</p>
       </div>
     </template>
   </aside>

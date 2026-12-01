@@ -2,7 +2,8 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import type { ReturnPage, WorkspaceQuestion } from '../../data/workspace'
 import { useWorkspace } from '../../state/workspace'
-import { answerIsCorrect, answerLetters, correctIds, formatDate, formatDuration } from './lib/domain'
+import { answerLetters, correctIds, formatDate, formatDuration } from './lib/domain'
+import { answerIsCorrect } from './lib/assessment'
 import BaseModal from '../common/BaseModal.vue'
 import UiIcon from '../common/UiIcon.vue'
 

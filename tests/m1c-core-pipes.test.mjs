@@ -33,3 +33,27 @@ test('M1 core pipe projection uses live edges, keeps gaps empty and clears both 
   assert.ok(Object.values(corePipeStates(page,drawing,stopped,core.deriveRuntime(stopped))).every(v=>!v.filled&&!v.flowing));
  }
 })
+
+test('all 10 drawings render only matching core edges or empty bores for all 11 processes', async () => {
+ const core = await loadRevolutionCore();
+ for (const {id: processId} of core.processes) {
+  let run = core.dispatch(core.initialRuntime(), {type:'start',processId,statePolicy:'reset'});
+  run = core.dispatch(run, {type:'pressure',active:true});
+  const frame = core.deriveRuntime(run);
+  for (const [page, entries] of Object.entries(map.pages)) {
+   const drawing = buildPipingGeometry(getScene(page).nodes);
+   const states = corePipeStates(page,drawing,run,frame);
+   assert.equal(Object.keys(states).length,drawing.pipes.length);
+   for (const pipe of drawing.pipes) {
+    const state = states[pipe.id], entry = entries[pipe.pipeId];
+    const candidates = entry ? core.resolveFlowEdges(entry.pair,processId) : [];
+    if (state.filled || state.flowing) {
+     assert.ok(candidates.some(hit => hit.edgeId === state.pipeId && hit.forward === state.forward));
+     assert.equal(state.flowing,frame.edges[state.pipeId].flowing);
+     assert.equal(state.filled,frame.edges[state.pipeId].filled);
+    }
+    if (!candidates.length) assert.deepEqual([state.medium,state.filled,state.flowing],['empty',false,false]);
+   }
+  }
+ }
+});

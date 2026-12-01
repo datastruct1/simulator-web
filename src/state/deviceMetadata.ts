@@ -1,4 +1,4 @@
-import type { DeviceState, FlowRule } from '../types/simulator.ts'
+import type { DeviceState } from '../types/simulator.ts'
 
 export function isDeviceId(id: unknown): id is string {
   return typeof id === 'string' && id.length > 0 && id.length <= 150 && !/\s|[\u0000-\u001f]/.test(id) && !['__proto__', 'constructor', 'prototype'].includes(id)
@@ -26,39 +26,6 @@ export function createDevice(id: string, kind = inferDeviceKind(id), name = id):
     unit: sensor ? temperature ? '°C' : /^pit/i.test(id) ? 'MPa' : /^lit/i.test(id) ? 'mm' : oxygen ? '体积分数' : 'L/min' : ['valve', 'tank'].includes(kind) ? '%' : '',
     working: false, error: false, enabled: true, mode: '手动',
     min: temperature ? -20 : 0, max: sensor ? temperature ? 80 : oxygen ? 1 : /^lit/i.test(id) ? 3000 : 10 : 100,
-  }
-}
-
-export function evaluateRule(rule: FlowRule, devices: Record<string, DeviceState>): boolean {
-  const names = rule.name.trim().split(/\s+/).filter(Boolean)
-  if (!names.length) return true
-  return names.every(id => {
-    if (!isDeviceId(id)) return false
-    const device = (Object.hasOwn(devices, id) ? devices[id] : undefined) ?? Object.values(devices).find(d => d.id.toLowerCase() === id.toLowerCase())
-    if (!device) return false
-    const on = ['pump', 'fan', 'engine', 'heater'].includes(device.kind) ? device.working : device.value > 0
-    if (rule.type === 'ValveClose' || rule.type === 'DeviceClose') return !on
-    if ((rule.type === 'EqualsTo' || rule.type === 'EqualTo') && rule.value === 0) return device.value === 0
-    if (device.error || !device.enabled) return false
-    switch (rule.type) {
-      case 'ValveOpen': case 'DeviceOpen': return on
-      case 'LessThan': return rule.value === undefined || device.value < rule.value
-      case 'GreaterThan': return rule.value === undefined || device.value > rule.value
-      case 'EqualsTo': case 'EqualTo': return rule.value === undefined || Math.abs(device.value - rule.value) < 0.0001
-      default: return false
-    }
-  })
-}
-
-export function rulePatch(rule: FlowRule, device: DeviceState): Partial<DeviceState> {
-  const motor = ['pump', 'fan', 'engine', 'heater'].includes(device.kind)
-  switch (rule.type) {
-    case 'ValveOpen': case 'DeviceOpen': return motor ? { working: true, value: 100 } : { value: 100, working: true }
-    case 'ValveClose': case 'DeviceClose': return { value: 0, working: false }
-    case 'EqualsTo': case 'EqualTo': return { value: rule.value ?? device.value, working: (rule.value ?? device.value) > 0 }
-    case 'GreaterThan': return { value: rule.value === undefined ? device.value : rule.value + Math.max(Math.abs(rule.value) * 0.01, 0.001) }
-    case 'LessThan': return { value: rule.value === undefined ? device.value : Math.max(device.min, rule.value - Math.max(Math.abs(rule.value) * 0.01, 0.001)) }
-    default: return {}
   }
 }
 

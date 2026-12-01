@@ -374,7 +374,8 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
             <rect v-if="isInteractiveNode(node)" class="node-hit-area" :x="node.width < 12 ? (node.width - 12) / 2 : 0" :y="node.height < 12 ? (node.height - 12) / 2 : 0" :width="Math.max(12, node.width)" :height="Math.max(12, node.height)" fill="transparent" />
             <SceneSymbol v-if="!['pipe', 'hose'].includes(node.kind)" :node="node" :device="deviceFor(node)" :running="running" :uid="uid" :station-type="stationType" :free-manual="freeManual" @action="(command, value) => symbolAction(command, node, value)" />
             <rect v-if="isHighlighted(node)" class="node-highlight" x="-4" y="-4" :width="Math.max(12, node.width) + 8" :height="Math.max(12, node.height) + 8" rx="5" fill="none" stroke="#004ea0" stroke-width="2.5" vector-effect="non-scaling-stroke" />
-            <rect v-if="selectedNodeId === node.id && ['bunkering', 'bunkering-front'].includes(scene.id)" class="selection-ring" x="-5" y="-5" :width="Math.max(12, node.width) + 10" :height="Math.max(12, node.height) + 10" rx="6" fill="none" stroke="#176b9c" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+            <rect v-if="selectedNodeId === node.id && ['bunkering', 'bunkering-front'].includes(scene.id)" class="selection-ring" x="-5" y="-5" :width="Math.max(12, node.width) + 10" :height="Math.max(12, node.height) + 10" rx="6" fill="none" stroke="#ff7a00" stroke-width="3" vector-effect="non-scaling-stroke" />
+            <rect v-if="selectedNodeId === node.id && ['bunkering', 'bunkering-front'].includes(scene.id)" class="selection-ring selection-ring-inner" x="-3" y="-3" :width="Math.max(12, node.width) + 6" :height="Math.max(12, node.height) + 6" rx="4" fill="none" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke" />
           </g>
           </template>
         </g>

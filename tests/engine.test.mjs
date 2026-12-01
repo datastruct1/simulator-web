@@ -1,41 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
-import { createDevice, evaluateRule, inferDeviceKind, rulePatch, validateSnapshot } from '../src/state/engine.ts'
+import { createDevice, inferDeviceKind, validateSnapshot } from '../src/state/deviceMetadata.ts'
 
 const imported = JSON.parse(readFileSync(new URL('../src/data/workflows.generated.json', import.meta.url), 'utf8'))
 const archive = JSON.parse(readFileSync(new URL('../src/data/scenes.generated.json', import.meta.url), 'utf8'))
 
 test('设备类别保持原 WPF 编号约定', () => {
   for (const [id, expected] of [['V1601', 'valve'], ['P101', 'pump'], ['Engine01', 'engine'], ['FanForPit7AMaster', 'fan'], ['Tit41', 'sensor'], ['Lit101', 'sensor'], ['Do101', 'sensor'], ['Rg001', 'hose'], ['T101', 'tank']]) assert.equal(inferDeviceKind(id), expected)
-})
-test('手动步骤只有实际设备满足规则才通过', () => {
-  const devices = { V1601: createDevice('V1601'), P101: createDevice('P101') }
-  assert.equal(evaluateRule({ name: 'V1601', type: 'ValveOpen' }, devices), false)
-  devices.V1601.value = 100
-  assert.equal(evaluateRule({ name: 'V1601', type: 'ValveOpen' }, devices), true)
-  devices.P101.value = 100
-  assert.equal(evaluateRule({ name: 'P101', type: 'DeviceOpen' }, devices), false)
-  devices.P101.working = true
-  assert.equal(evaluateRule({ name: 'P101', type: 'DeviceOpen' }, devices), true)
-  devices.P101.error = true
-  assert.equal(evaluateRule({ name: 'P101', type: 'DeviceOpen' }, devices), false)
-})
-test('故障或禁用的泵仍允许停机，故障处置不能要求先启动故障泵', () => {
-  const device = createDevice('P102')
-  device.error = true; device.enabled = false; device.working = true
-  assert.equal(evaluateRule({ name: 'P102', type: 'DeviceClose' }, { P102: device }), false)
-  Object.assign(device, rulePatch({ name: 'P102', type: 'DeviceClose' }, device))
-  assert.equal(evaluateRule({ name: 'P102', type: 'DeviceClose' }, { P102: device }), true)
-  assert.equal(evaluateRule({ name: 'P102', type: 'DeviceOpen' }, { P102: device }), false)
-})
-test('多设备条件必须全部满足，大小比较是严格边界', () => {
-  const devices = { DI41: createDevice('DI41', 'sensor'), DI41A: createDevice('DI41A', 'sensor') }
-  devices.DI41.value = .5; devices.DI41A.value = .4
-  assert.equal(evaluateRule({ name: 'DI41 DI41A', type: 'GreaterThan', value: .4 }, devices), false)
-  devices.DI41A.value = .5
-  assert.equal(evaluateRule({ name: 'DI41 DI41A', type: 'GreaterThan', value: .4 }, devices), true)
-  assert.equal(evaluateRule({ name: 'DI41', type: 'LessThan', value: .5 }, devices), false)
 })
 test('有效工况可加载；无穷数、数组、原型键和非法状态被拒绝', () => {
   const good = { schemaVersion: 1, name: '测试', elapsed: 6, devices: { V1601: createDevice('V1601') } }
@@ -71,26 +43,6 @@ test('完整导入 21 个流程、20 组工况及九类加注前安全门禁', (
   for (const id of ['shore-inerting', 'ship-inerting', 'bunkering', 'bunkering-purge']) assert.equal(imported.workflows.find(flow => flow.id === id).requiresSafety, true)
   assert.ok(imported.devices.Lit101.max >= 1750)
   assert.equal(imported.devices.Lit101.name, '甲醇燃料舱液位高高')
-})
-test('所有 308 个原规则操作都可被前端演示执行，且每个设备存在', () => {
-  let total = 0
-  for (const flow of imported.workflows) {
-    const devices = structuredClone(imported.devices)
-    for (const [id, patch] of Object.entries(flow.initial)) Object.assign(devices[id] ??= createDevice(id), patch)
-    assert.ok(flow.source.startsWith('Simulator.Desktop/'))
-    for (const step of flow.steps) {
-      total++
-      for (const rule of step.rules) {
-        for (const id of rule.name.trim().split(/\s+/)) {
-          assert.ok(devices[id], `${flow.id}: missing ${id}`)
-          devices[id].error = false; devices[id].enabled = true
-          Object.assign(devices[id], rulePatch(rule, devices[id]))
-        }
-        assert.ok(evaluateRule(rule, devices), `${flow.id}: ${step.name}`)
-      }
-    }
-  }
-  assert.equal(total, 308)
 })
 test('10 个工艺页面全部保留真实布局、管线、设备和导航节点', () => {
   const ids = ['overview', 'nitrogen', 'bunkering-front', 'bunkering', 'fuel-tank', 'lfss', 'engine', 'water', 'recovery', 'control']

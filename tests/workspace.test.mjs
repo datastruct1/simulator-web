@@ -172,111 +172,12 @@ test('场景 JSON 必须有合法属性/比较/来源/逻辑和设备编号，�
   assert.equal({}.value, undefined)
 })
 
-test('source=user 需要本次手动变更实际满足目标，之前点过设备不算后来的系统动作', () => {
-  const condition = { ...domain.emptyCondition(), deviceId: 'V1601', value: 50, comparator: '>=' }
-  const context = { devices: { V1601: { id: 'V1601', value: 100, working: true, enabled: true, error: false } }, recordedOps: [], elapsedSeconds: 0, activeStateIds: [], stoppedStateIds: [], disabledStateIds: [] }
-  assert.equal(grading.evaluateCondition(condition, context), false)
-  context.recordedOps.push({ deviceId: 'V1601', operation: '打开', at: 1, logId: 'log-1', changes: { value: 25 } })
-  assert.equal(grading.evaluateCondition(condition, context), false)
-  context.recordedOps.push({ deviceId: 'V1601', operation: '打开', at: 2, logId: 'log-2', changes: { value: 75 } })
-  assert.equal(grading.evaluateCondition(condition, context), true)
-  condition.property = 'error'; condition.comparator = '=='; condition.boolValue = true
-  context.devices.V1601.error = true
-  assert.equal(grading.evaluateCondition(condition, context), false)
-  context.recordedOps.push({ deviceId: 'V1601', operation: '关闭', at: 3, logId: 'log-3', changes: { error: true }, sequenceEligible: false })
-  assert.equal(grading.evaluateCondition(condition, context), true)
-})
-
-test('自编场景只按本次手动事件运行，不被内置流程初始化/演示/最终工况覆盖', async () => {
-  const scene = localScene(), session = launch(scene)
-  assert.equal(simulator.state.stepIndex, 0)
-  assert.equal(workspace.operationProgress(), 0)
-  simulator.setDevice('V1601', { value: 100, working: true }, false)
-  await nextTick()
-  workspace.tickAssessments()
-  assert.equal(workspace.operationProgress(), 0)
-  simulator.setDevice('V1601', { value: 0, working: false })
-  simulator.setDevice('V1601', { value: 100, working: true })
-  await nextTick()
-  workspace.tickAssessments()
-  assert.equal(simulator.state.stepIndex, 0)
-  assert.equal(session.recordedOps.length, 2)
-  assert.equal(session.finished, true)
-  assert.equal(workspace.operationProgress(), 100)
-  simulator.setDevice('V1601', { value: 0, working: false })
-  workspace.tickAssessments()
-  assert.equal(session.recordedOps.length, 2)
-  assert.equal(workspace.submitOperation().score, 100)
-})
-
-test('活动操作不允许其他流程、自动演示、载入预设或工况替换，考试不暴露调试和题库', () => {
-  const session = launch(localScene(), { mode: 'exam' })
-  assert.equal(simulator.startFlow('supply'), false)
-  assert.equal(simulator.startFlow('stop', false), false)
-  assert.equal(simulator.nextStep(true), false)
-  assert.equal(simulator.loadSnapshot({ schemaVersion: 1, devices: { V1601: { value: 100, working: true, enabled: true, error: false } } }), false)
-  simulator.applyPreset('jiazhu')
-  simulator.reset()
-  assert.equal(simulator.state.devices.V1601.value, 0)
-  simulator.navigate('teacher')
-  assert.notEqual(simulator.state.page, 'teacher')
-  simulator.openModal('debug', '调试')
-  assert.equal(simulator.state.modal, null)
-  simulator.state.autoDemo = true
-  workspace.tickAssessments()
-  simulator.tickSimulation(999)
-  assert.equal(session.autoDemoDetected, true)
-  assert.equal(simulator.state.devices.V1601.value, 0)
-})
-
-test('顺序录制只记录手动开关，LCS 匹配实际顺序并按权重计算', async () => {
-  workspace.data.editorDraft = localScene('sequence')
-  workspace.data.editorDraft.legacyOps = []
-  workspace.toggleRecording()
-  simulator.setDevice('V1601', { value: 100, working: true })
-  await nextTick()
-  simulator.setDevice('V1601', { value: 0, working: false }, false)
-  await nextTick()
-  simulator.setDevice('V1601', { value: 25, working: true })
-  await nextTick()
-  workspace.toggleRecording()
-  assert.deepEqual(workspace.data.editorDraft.legacyOps.map(op => op.operation), ['打开', '打开'])
-  const scene = localScene('sequence'), session = launch(scene)
-  simulator.setDevice('V1601', { value: 100, working: true })
-  await nextTick()
-  workspace.tickAssessments()
-  assert.equal(session.recordedOps.length, 1)
-  const score = workspace.submitOperation()
-  assert.equal(score.score, 66.7)
-  assert.deepEqual(score.details.map(detail => detail.passed), [true, false])
-})
-
 test('工况导入用于场景动作时也保留传感器阈值和冻结，不只是开关数值', () => {
   const workload = domain.normaliseWorkload({ schemaVersion: 1, name: '全参数', elapsed: 5, devices: { Tit42: { value: 35, working: false, error: false, enabled: true, frozen: true, lowLow: null, high: 40, unit: '°C', min: -20, max: 80 } } })
   assert.equal(workload.devices.Tit42.frozen, true)
   assert.equal(workload.devices.Tit42.high, 40)
   assert.equal(workload.devices.Tit42.lowLow, null)
   assert.throws(() => domain.normaliseWorkload({ schemaVersion: 1, devices: { Tit42: { ...workload.devices.Tit42, frozen: 'yes' } } }))
-})
-
-test('业务持久化恢复理论答案与重考限制；操作恢复必须先初始化，损坏草稿不拖垮题库', () => {
-  const scene = localScene('sequence')
-  launch(scene)
-  const raw = { schemaVersion: WORKSPACE_SCHEMA, data: domain.clone(workspace.data) }
-  let restored = decodeWorkspace(raw, defaults)
-  assert.equal(restored.warnings.length, 0)
-  assert.equal(restored.state.activeOperation.runReady, false)
-  workspace.cancelAssessment()
-  workspace.startTheory({ questions: [defaults.questions[0]], title: '可恢复答题', mode: 'exam', returnPage: 'student' })
-  const question = workspace.data.activeTheory.questions[0]
-  workspace.selectAnswer(question.id, question.options[0].id)
-  const theoryRaw = { schemaVersion: WORKSPACE_SCHEMA, data: domain.clone(workspace.data) }
-  theoryRaw.data.editorDraft = { ...scene, states: [null] }
-  restored = decodeWorkspace(theoryRaw, defaults)
-  assert.equal(restored.state.questions.length, 590)
-  assert.deepEqual(restored.state.activeTheory.answers[question.id], [question.options[0].id])
-  assert.equal(restored.state.editorDraft, null)
-  assert.ok(restored.warnings.length)
 })
 
 test('试卷导入不会因相同题干去重而丢失被引用的新题目编号', () => {
@@ -289,61 +190,39 @@ test('试卷导入不会因相同题干去重而丢失被引用的新题目编�
   assert.deepEqual(workspace.data.papers.find(item => item.id === paper.id).questionIds, [question.id])
 })
 
-test('XAML 大写设备编号、原传感器和软管别名共享数值、单位、量程和记录', () => {
-  assert.equal(simulator.state.devices.PIT7A, simulator.state.devices.Pit7A)
-  assert.equal(simulator.state.devices.TIT42, simulator.state.devices.Tit42)
-  assert.equal(simulator.state.devices.RG001, simulator.state.devices.Rg001)
-  assert.equal(simulator.state.devices.Pipe1756445628569, simulator.state.devices.Rg001)
-  simulator.setDevice('PIT7A', { value: -65 })
-  assert.equal(simulator.state.devices.Pit7A.value, -65)
-  assert.equal(simulator.state.devices.PIT7A.min, -100)
-  assert.equal(simulator.state.devices.PIT7A.unit, 'Pa')
-  assert.equal(simulator.state.logs[0].deviceId, 'Pit7A')
-  simulator.setDevice('RG001', { value: 100, working: true })
-  assert.equal(simulator.state.devices.Rg001.kind, 'hose')
-  assert.equal(simulator.state.devices.Pipe1756445628569.value, 100)
+
+const { revolutionSession } = await import('../src/integrations/revolution/session.ts')
+
+test('unsupported custom assessment remains unassessed and creates no score', () => {
+  const scene = localScene('sequence')
+  const count = workspace.data.scores.length
+  assert.equal(workspace.requestOperation({ operationId: `scene:${scene.id}`, scene, flowId: 'bunkering' }), false)
+  assert.equal(workspace.data.activeOperation, null)
+  assert.equal(workspace.data.scores.length, count)
+  assert.ok(simulator.state.toasts.some(row => row.message.includes('未评估')))
 })
 
-test('原阶段评分真正接入会话：不靠初始化赠分，触发操作任意次序可部分结算和交卷', async () => {
-  assert.equal(workspace.requestOperation({ operationId: 'pump-failure', mode: 'practice', returnPage: 'exam' }), true)
-  const session = workspace.data.activeOperation
-  assert.equal(session.flowAssessment.definition.stages.length, 2)
-  assert.equal(workspace.operationProgress(), 0)
-  const stages = session.flowAssessment.definition.stages
-  // Deliberate system-only initialization is not a manual scoring frame.
-  for (const rule of stages[0].triggers) simulator.setDevice(rule.name, { value: 100, working: true }, false)
+test('supported operation stores the exact Revolution settlement and blocks other flows during exam', async () => {
+  assert.equal(workspace.requestOperation({ operationId: 'bunkering', flowId: 'bunkering', mode: 'exam', returnPage: 'exam' }), true)
   await nextTick()
-  assert.equal(session.flowAssessment.nextStageIndex, 0)
-  let at = Date.now() + 1000
-  for (const rule of [...stages[0].triggers].reverse()) {
-    simulator.setDevice(rule.name, { value: 0, working: false })
-    await nextTick(); workspace.tickAssessments(++at)
-  }
-  assert.equal(session.flowAssessment.nextStageIndex, 1)
-  assert.equal(workspace.operationProgress(), 50)
-  const restored = decodeWorkspace({ schemaVersion: WORKSPACE_SCHEMA, data: domain.clone(workspace.data) }, defaults)
-  assert.equal(restored.state.activeOperation.flowAssessment.nextStageIndex, 1)
-  assert.equal(restored.state.activeOperation.runReady, false)
-  for (const rule of [...stages[1].triggers].reverse()) {
-    simulator.setDevice(rule.name, { value: 100, working: true })
-    await nextTick(); workspace.tickAssessments(++at)
-  }
-  assert.equal(session.flowAssessment.nextStageIndex, 2)
-  assert.equal(session.finished, true)
-  const score = workspace.submitOperation()
-  assert.equal(score.score, 100)
-  assert.equal(score.details.length, 6)
-  assert.match(score.notes, /原 WPF 阶段判分/)
+  assert.equal(revolutionSession.runtime.activeProcess, 'bunkering')
+  assert.equal(simulator.startFlow('shore-inerting'), false)
+  assert.equal(simulator.setDevice('v1002', {working:true}), false)
+  assert.equal(simulator.setDevice('V1002', {working:true}), true)
+  assert.equal(revolutionSession.runtime.events.at(-1).businessId, 'V1002')
+  const settlement = workspace.operationSettlement()
+  assert.ok(settlement)
+  const result = workspace.submitOperation()
+  assert.equal(result.score, settlement.finalScore)
+  assert.equal(result.maxScore, settlement.maxScore)
+  assert.equal(revolutionSession.runtime.activeProcess, null)
 })
 
-test('损坏原评分运行态或录制数据只被隔离，不使已保存题库和任务全部丢失', () => {
-  workspace.requestOperation({ operationId: 'pump-failure', mode: 'practice', returnPage: 'exam' })
-  const raw = { schemaVersion: WORKSPACE_SCHEMA, data: domain.clone(workspace.data) }
-  raw.data.activeOperation.flowAssessment.rules = [null]
-  raw.data.recording = 42
-  const restored = decodeWorkspace(raw, defaults)
-  assert.equal(restored.state.activeOperation, null)
-  assert.equal(restored.state.questions.length, 590)
-  assert.equal(restored.state.tasks.length, defaults.tasks.length)
-  assert.ok(restored.warnings.length >= 2)
+test('idle commands and unsupported faults do not change the core runtime', () => {
+  const before = revolutionSession.initialize()
+  assert.equal(before.activeProcess, null)
+  assert.equal(simulator.setDevice('V1002', {working:true}), false)
+  simulator.injectFault('V1002')
+  assert.equal(revolutionSession.runtime, before)
+  assert.ok(simulator.state.toasts.some(row => row.message.includes('不支持故障注入')))
 })
