@@ -6,7 +6,6 @@ import type { FlowAssessmentDefinition, FlowAssessmentRuntime } from '../../type
 import type { Workflow } from '../../types/simulator'
 import { useWorkspace } from '../../state/workspace'
 import { useSimulator } from '../../state/simulator'
-import { operationDetails } from './lib/assessment'
 import { flowAssessmentDetails } from './lib/flowAssessment'
 import { conditionText, formatDate, formatDuration, round } from './lib/domain'
 import BaseModal from '../common/BaseModal.vue'
@@ -24,7 +23,7 @@ const kind = computed(() => launch.value?.scene ? launch.value.scene.mode === 's
 const kindName = computed(() => kind.value === 'sequence' ? '自编顺序操作题（录制操作）' : kind.value === 'state' ? '自编状态 / 事件操作题' : kind.value === 'stages' ? '阶段考核' : '工况派生训练（步骤评估）')
 const canShowPractice = computed(() => session.value?.mode === 'practice' && session.value.scoreVisible)
 const progress = computed(() => canShowPractice.value && session.value ? workspace.operationProgress(session.value) : null)
-const details = computed(() => canShowPractice.value && session.value ? operationDetails(session.value) : [])
+const details = computed(() => canShowPractice.value && session.value ? workspace.scoreDetails(session.value) : [])
 const originalStages = computed(() => {
   const runtime = flowRuntime.value
   if (!canShowPractice.value || !runtime) return []
@@ -91,6 +90,11 @@ watch(() => launch.value?.id, () => { confirmation.value = null })
       <div class="ws-inline session-actions"><button type="button" class="btn btn-primary" :disabled="pendingUnavailable" data-testid="operation-return-flow" @click="resume"><UiIcon :name="needsSafety ? 'ShieldCheck' : 'ExternalLink'" :size="16" />{{ needsSafety ? '前往 / 完成安全检查' : !session ? '继续训练' : !session.runReady ? '重新初始化工艺 / 继续操作' : '返回工艺 / 继续操作' }}</button><button v-if="session" type="button" class="btn btn-primary" data-testid="operation-submit" @click="ask('submit')"><UiIcon name="Send" :size="16" />{{ session.mode === 'exam' ? '交卷 / 提交操作考评' : '提交操作练习' }}</button><span class="spacer" /><button type="button" class="btn btn-danger" data-testid="operation-end" @click="ask('cancel')">{{ session ? '结束本次，不保存成绩' : '取消本次选择' }}</button></div>
       <template v-if="canShowPractice && session">
         <div v-if="progress != null" class="ws-small-stack"><div class="ws-inline"><strong>已记录总分比例</strong><span class="spacer" /><span class="badge" data-testid="operation-score-progress">{{ progress }}%</span></div><progress class="ws-progress" :value="progress" max="100" aria-label="本次练习实际记录得分比例" /><small class="ws-subtext">练习过程中的得分记录，最终成绩以交卷结果为准。</small></div>
+        <div v-if="simulator.state.coreOwned" class="ws-stack">
+          <p v-if="progress == null">未评估：暂无可用的核心评分记录。</p>
+          <div v-for="detail in details" :key="detail.id" class="ws-condition-box">{{ detail.title }} · {{ detail.deviceId }} · {{ detail.score }} / {{ detail.maxScore }}</div>
+        </div>
+        <template v-else>
         <div class="ws-title-line"><h3>{{ kind === 'stages' ? '阶段评分详情' : kind === 'derived' ? '工况派生训练步骤 / 提示进度' : kind === 'sequence' ? '录制顺序 / 本次手动匹配' : '状态和事件 / 本次触发记录' }}</h3><span class="badge badge-success">练习提示（非最终成绩）</span></div>
         <div v-if="kind === 'stages'" class="ws-stack" data-testid="operation-original-stages">
           <div class="ws-note">满足全部触发条件后结算阶段；评分条件逐项计分，结算后不再重新判分。</div>
@@ -105,6 +109,7 @@ watch(() => launch.value?.id, () => { confirmation.value = null })
         <div v-else-if="kind === 'derived'" class="ws-small-stack"><div v-for="(step, index) in session.steps" :key="step.id" class="ws-condition-box"><div class="ws-inline"><strong>{{ index + 1 }}. {{ step.name }}</strong><span class="spacer" /><span class="badge" :class="session.completedSteps.includes(step.id) ? 'badge-success' : 'badge-muted'">{{ session.completedSteps.includes(step.id) ? '本次已完成' : '本次尚未完成' }}</span></div><p>{{ step.description }}</p><small>{{ step.deviceId || '按传感器 / 状态条件判断' }}</small></div></div>
         <div v-else-if="kind === 'sequence'" class="ws-table-wrap"><table class="data-table" aria-label="自编顺序题录制操作"><thead><tr><th>时间序号</th><th>设备</th><th>录制操作</th><th>权重</th><th>本次顺序匹配</th></tr></thead><tbody><tr v-for="op in sequence" :key="op.id"><td>{{ op.index }}</td><td>{{ op.deviceId }}</td><td>{{ op.operation }}</td><td>{{ op.weight }}</td><td><span class="badge" :class="details.find(detail => detail.id === op.id)?.passed ? 'badge-success' : 'badge-muted'">{{ details.find(detail => detail.id === op.id)?.passed ? '已匹配手动操作' : '未匹配 / 次序不一致' }}</span></td></tr></tbody></table></div>
         <div v-else class="ws-small-stack"><article v-for="state in session.scene?.states" :key="state.id" class="ws-condition-box"><div class="ws-inline"><strong>{{ state.name }}</strong><span class="badge badge-muted">{{ state.kind === 'initial' ? '初始状态' : state.kind === 'final' ? '终止状态' : '中间状态' }}</span><span class="spacer" /><span class="badge">{{ stateStatus(state.id) }}</span></div><p v-for="condition in state.conditions" :key="condition.id">状态条件：{{ conditionText(condition, session.scene) }}</p><div v-for="group in state.groups" :key="group.id" class="event-group"><strong>{{ group.name }} · {{ group.kind === 'score' ? '分数记录' : '状态变更' }}</strong><p v-for="event in group.events" :key="event.id">{{ session.runtimeEvents[event.id] !== undefined ? '✓ 已触发' : '○ 未触发' }} · {{ event.name || '未命名事件' }}：{{ conditionText(event.condition, session.scene) }}</p></div></article></div>
+        </template>
       </template>
       <div v-else-if="session" class="ws-note"><UiIcon name="LockKeyhole" :size="15" />{{ !session.scoreVisible ? '本次成绩暂不可见，不展示过程评分、得分比例或得分点详情。' : '考评交卷前不展示过程评分；完成后可在结果和历史成绩查看实际详细评分。' }}</div>
     </div>

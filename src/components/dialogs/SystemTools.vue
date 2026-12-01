@@ -12,7 +12,7 @@ import UiIcon from '../common/UiIcon.vue'
 const props = withDefaults(defineProps<{ mode?: string }>(), { mode: '' })
 const {
   state, currentFlow, currentStep, setDevice, ensureDevice, record, notify, navigate, openModal, closeModal,
-  startFlow, nextStep, stopFlow, setSpeed, tickSimulation, loadSnapshot, downloadJson, clearFault,
+  startFlow, stopFlow, setSpeed, tickSimulation, loadSnapshot, downloadJson, clearFault,
 } = useSimulator()
 const mode = computed(() => props.mode || String(state.modal?.type || 'speed'))
 
@@ -210,7 +210,6 @@ function startDebugFlow() {
   if (!debugFlowId.value) { notify('请选择要执行的现有流程。', 'warning'); return }
   startFlow(debugFlowId.value, debugAuto.value)
 }
-function debugNext() { nextStep() }
 
 function exportTopology() {
   downloadJson(`debug_devices_${new Date().toISOString().slice(0, 10)}.json`, {
@@ -265,7 +264,7 @@ const recentLogs = computed(() => state.logs.slice(0, 6))
     <!-- 操作提示 -->
     <template v-else-if="mode === 'hint'">
       <section v-if="currentFlow" class="card hint-card">
-        <div class="hint-heading"><div><h3>{{ currentFlow.name }}</h3><p>{{ currentFlow.category }} · 共 {{ hintSteps.length }} 步 · 当前第 {{ Math.min(state.stepIndex + 1, hintSteps.length) }} 步</p></div><div class="hint-actions"><button class="btn btn-sm" type="button" @click="locateDevice(state.highlightId || hintSteps[state.stepIndex]?.deviceId?.split(' ')[0] || '')">高亮当前设备</button><button v-if="state.flowRunning" class="btn btn-sm btn-primary" type="button" @click="nextStep()">{{ state.autoDemo ? '执行下一步' : '确认操作' }}</button></div></div>
+        <div class="hint-heading"><div><h3>{{ currentFlow.name }}</h3><p>{{ currentFlow.category }} · 共 {{ hintSteps.length }} 步 · 当前第 {{ Math.min(state.stepIndex + 1, hintSteps.length) }} 步</p></div><div class="hint-actions"><button class="btn btn-sm" type="button" @click="locateDevice(state.highlightId || hintSteps[state.stepIndex]?.deviceId?.split(' ')[0] || '')">高亮当前设备</button></div></div>
         <ol class="hint-steps">
           <li v-for="(step, index) in hintSteps" :key="`${step.name}-${index}`" :class="{ done: index < state.stepIndex, current: index === state.stepIndex }">
             <span class="step-index">{{ index + 1 }}</span>
@@ -352,7 +351,7 @@ const recentLogs = computed(() => state.logs.slice(0, 6))
             <h4>执行现有流程</h4>
             <div class="field-group"><span class="field-label">流程</span><select v-model="debugFlowId" class="field"><option v-for="flowItem in workflows" :key="flowItem.id" :value="flowItem.id">{{ flowItem.name }}（{{ flowItem.steps.length }} 步）</option></select></div>
             <label class="checkbox-label"><input v-model="debugAuto" type="checkbox">自动规则执行（关闭时需手动确认每步）</label>
-            <div class="button-row"><button class="btn btn-primary" type="button" @click="startDebugFlow"><UiIcon name="Play" :size="14" />开始 / 重载流程</button><button class="btn" type="button" @click="debugNext"><UiIcon name="ChevronRight" :size="14" />下一步</button><button class="btn" type="button" @click="state.paused = !state.paused"><UiIcon :name="state.paused ? 'Play' : 'Pause'" :size="14" />{{ state.paused ? '继续' : '暂停' }}</button><button class="btn btn-danger" type="button" @click="stopFlow"><UiIcon name="Square" :size="14" />结束流程</button></div>
+            <div class="button-row"><button class="btn btn-primary" type="button" @click="startDebugFlow"><UiIcon name="Play" :size="14" />开始 / 重载流程</button><button class="btn" type="button" @click="state.paused = !state.paused"><UiIcon :name="state.paused ? 'Play' : 'Pause'" :size="14" />{{ state.paused ? '继续' : '暂停' }}</button><button class="btn btn-danger" type="button" @click="stopFlow"><UiIcon name="Square" :size="14" />结束流程</button></div>
             <p class="hint">开始流程仍会调用现有安全门禁；例如“甲醇加注”需要先完成安全检查。</p>
             <p class="debug-meta">当前流程：{{ currentFlow?.name || '无' }} · 当前步骤：{{ currentStep?.name || '无' }} · 进度 {{ currentFlow ? `${Math.min(state.stepIndex, currentFlow.steps.length)}/${currentFlow.steps.length}` : '—' }}</p>
           </div>

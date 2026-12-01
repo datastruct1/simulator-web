@@ -17,6 +17,8 @@ import { useInternalTest } from './state/internalTest'
 import { useWorkspace } from './state/workspace'
 import IlabConnection from './components/layout/IlabConnection.vue'
 import type { SceneNode } from './types/scene'
+import { revolutionSession } from './integrations/revolution/session'
+import { isRevolutionDeviceId } from './integrations/revolution/deviceIds'
 
 // Explicit imports let typecheck/build catch missing pages instead of failing on click.
 const WpfScene = defineAsyncComponent(() => import('./components/scene/WpfScene.vue'))
@@ -41,6 +43,10 @@ function operate(node: SceneNode) {
   if (item.command && !item.deviceId) { action(item.command, node); return }
   const deviceId = item.deviceId || item.id
   if (!deviceId) return
+  if (!isRevolutionDeviceId(deviceId) || !revolutionSession.isRegistered(deviceId)) {
+    notify(`${deviceId} 未登记为核心可控设备，只读展示。`, 'info')
+    return
+  }
   const device = ensureDevice(deviceId, item.kind, item.label || deviceId)
   openModal('device', `${device.id} · 设备操作`, { id: device.id, node, kind: item.kind })
 }
@@ -163,6 +169,7 @@ watch(() => state.loggedIn, (loggedIn, previous) => {
   }
 }, { flush: 'sync' })
 onMounted(async () => {
+  try { await revolutionSession.initialize() } catch (error) { notify(`Revolution 核心加载失败：${error instanceof Error ? error.message : String(error)}`, 'error') }
   stopClock = startClock(); document.addEventListener('keydown', keyboard)
   if (location.hostname === 'datastruct1.github.io') {
     setIlabTransportForTests(browserTestTransport as typeof fetch)
@@ -191,7 +198,7 @@ onBeforeUnmount(() => { stopClock?.(); document.removeEventListener('keydown', k
     <div v-if="internalTest.state.enabled" role="status" style="background:#fff3cd;color:#633f00;text-align:center;padding:5px">内部测试模式 · 测试用户 · 会话 {{ internalTest.state.sessionId }} · 不上传实验空间</div>
     <HeaderToolbar /><PageNavigation />
     <main class="main-view" :class="{ 'workspace-view': !isScene }">
-      <WpfScene v-if="isScene" :scene-id="state.page" :devices="state.devices" :flow-id="manualActive ? '__manual__' : state.flowId" :manual-flow-id="state.manualFlowId" :running="state.flowRunning && !state.paused" :highlight-id="state.autoDemo || state.workspaces.activeAssessment?.mode === 'exam' ? '' : state.highlightId" @navigate="navigate" @operate="operate" @action="action" />
+      <WpfScene v-if="isScene" :scene-id="state.page" :core-owned="state.coreOwned" :devices="state.devices" :flow-id="manualActive ? '__manual__' : state.flowId" :manual-flow-id="state.manualFlowId" :running="state.flowRunning && !state.paused" :highlight-id="state.autoDemo || state.workspaces.activeAssessment?.mode === 'exam' ? '' : state.highlightId" @navigate="navigate" @operate="operate" @action="action" />
       <SafetyChecklist v-else-if="state.page === 'safety'" />
       <component :is="workspace" v-else-if="workspace" />
       <div v-else class="empty-state">请选择工艺页面或训练模块。</div>

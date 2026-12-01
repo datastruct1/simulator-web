@@ -50,35 +50,11 @@ watch(view, () => { level.value = '全部'; status.value = '全部'; search.valu
 
 function confirmAlarm(row: AlarmRow) {
   if (row.acknowledged) { notify('该告警已经确认。', 'warning'); return }
-  acknowledgeAlarm(row.id)
+  if (!acknowledgeAlarm(row.id)) return
   notify('告警已确认。', 'success')
 }
-function deleteAlarm(row: AlarmRow) {
-  state.alarms = state.alarms.filter(alarm => alarm.id !== row.id)
-  record(`删除告警记录：${row.message}`, row.deviceId === '—' ? '' : row.deviceId)
-  notify('告警记录已删除。', 'success')
-}
 function acknowledgeAll() {
-  const pending = state.alarms.filter(alarm => !alarm.acknowledged)
-  if (!pending.length) { notify('没有未确认的告警。', 'warning'); return }
-  for (const alarm of state.alarms) alarm.acknowledged = true
-  record(`批量确认告警 ${pending.length} 条`)
-  notify(`已确认 ${pending.length} 条告警。`, 'success')
-}
-function deleteAcknowledged() {
-  const removed = state.alarms.filter(alarm => alarm.acknowledged).length
-  if (!removed) { notify('没有已确认的告警可删除。', 'warning'); confirming.value = ''; return }
-  state.alarms = state.alarms.filter(alarm => !alarm.acknowledged)
-  record(`删除已确认告警 ${removed} 条`)
-  notify(`已删除 ${removed} 条已确认告警。`, 'success')
-  confirming.value = ''
-}
-function clearAlarms() {
-  const removed = state.alarms.length
-  state.alarms = []
-  record(`清空告警记录 ${removed} 条（本地操作）`)
-  notify('告警记录已清空。', 'success')
-  confirming.value = ''
+  for (const alarm of state.alarms.filter(row => !row.acknowledged)) acknowledgeAlarm(alarm.id)
 }
 function exportData() {
   if (view.value === 'alerts') downloadCsv(`报警历史_${Date.now()}.csv`, ['时间', '设备编号', '级别', '告警内容', '确认状态'], filtered.value.map(row => { const alarm = row as AlarmRow; return [alarm.time, alarm.deviceId, alarm.level, alarm.message, alarm.status] }))
@@ -111,18 +87,15 @@ function clearFilters() { search.value = ''; level.value = '全部'; status.valu
       <div class="alarm-toolbar">
         <span>共 {{ filtered.length }} 条筛选结果 · 全部为本地真实告警</span>
         <button class="btn btn-sm" type="button" @click="acknowledgeAll"><UiIcon name="CheckCheck" :size="13" />确认全部</button>
-        <button class="btn btn-sm" type="button" @click="confirming = 'acked'"><UiIcon name="Trash2" :size="13" />删除已确认</button>
-        <button class="btn btn-sm btn-danger" type="button" @click="confirming = 'clear'"><UiIcon name="Trash2" :size="13" />清空全部</button>
       </div>
       <div v-if="confirming" class="confirm-strip">
         <span>{{ confirming === 'clear' ? `确认清空全部 ${state.alarms.length} 条告警记录？` : '确认删除所有已确认的告警记录？' }}</span>
-        <button class="btn btn-danger btn-sm" type="button" @click="confirming === 'clear' ? clearAlarms() : deleteAcknowledged()">确认</button>
         <button class="btn btn-sm" type="button" @click="confirming = ''">取消</button>
       </div>
       <ToolTable ref="table" :rows="filtered" :columns="columns" empty-text="没有符合条件的告警记录。">
         <template #cell-level="{ row }"><span class="badge" :class="row.level === '严重' ? 'badge-danger' : row.level === '警告' ? 'badge-warning' : 'badge-muted'">{{ row.level }}</span></template>
         <template #cell-status="{ row }"><span class="badge" :class="row.acknowledged ? 'badge-success' : 'badge-warning'">{{ row.status }}</span></template>
-        <template #cell-actions="{ row }"><div class="row-actions"><button class="btn btn-sm" type="button" :disabled="row.acknowledged" @click="confirmAlarm(row)">确认</button><button class="btn btn-sm btn-danger" type="button" @click="deleteAlarm(row)">删除</button></div></template>
+        <template #cell-actions="{ row }"><div class="row-actions"><button class="btn btn-sm" type="button" :disabled="row.acknowledged" @click="confirmAlarm(row)">确认</button></div></template>
       </ToolTable>
     </template>
     <ToolTable v-else ref="table" :rows="filtered" :columns="columns" :empty-text="view === 'operations' ? '还没有设备操作记录，操作设备后会记录在这里。' : '当前没有系统日志。'">

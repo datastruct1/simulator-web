@@ -1,17 +1,41 @@
-import { computed, reactive, ref, watch } from 'vue'
+import { createScoringSession, applyEvent, applySensors, assessmentByFlow, settleSession, type ScoringSession, type Runtime } from '../integrations/revolution/core/index'
+import { revolutionSession } from '../integrations/revolution/session'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { workflows } from '../data/catalog'
 import { builtinMaterials, createSeedQuestions, WORKSPACE_SCHEMA } from '../data/workspace'
 import type { AssessmentMode, DeviceProperty, OperationLaunch, OperationSession, ReturnPage, SceneDefinition, TheorySession, WorkspaceFile, WorkspacePaper, WorkspaceQuestion, WorkspaceScore, WorkspaceState, WorkspaceStudent, WorkspaceTask } from '../data/workspace'
 import { safetyGateEnabled, useSimulator } from './simulator'
-import { asObject, clone, downloadBlob, downloadText, emptyScene, isoNow, makeCsv, matches, newId, normalisePaper, normaliseQuestion, normaliseScene, normaliseStudent, normaliseWorkload, round, safeName, sceneFromWorkflow, shuffled, validateQuestion, validateScene } from '../components/workspace/lib/domain'
-import { evaluateCondition, makeScore, operationDetails, theoryDetails } from '../components/workspace/lib/assessment'
-import { createFlowAssessment, feedFlowAssessment } from '../components/workspace/lib/flowAssessment'
+import { asObject, clone, downloadBlob, downloadText, emptyScene, isoNow, makeCsv, matches, newId, normalisePaper, normaliseQuestion, normaliseScene, normaliseStudent, round, safeName, sceneFromWorkflow, shuffled, validateQuestion, validateScene } from '../components/workspace/lib/domain'
+import { makeScore, theoryDetails } from '../components/workspace/lib/assessment'
 import { getFile, removeStoredFile, storeFile } from '../components/workspace/lib/files'
 import { decodeWorkspace, readWorkspace, writeWorkspace } from '../components/workspace/lib/storage'
 import { useIlab } from './ilab'
 import { useInternalTest } from './internalTest'
 
 const simulator = useSimulator()
+const coreScore = shallowRef<ScoringSession>()
+let scoredOperation = ''
+let scoreEventCursor = 0
+function feedCoreScore(runtime: Runtime) {
+  if (!coreScore.value || data.activeOperation?.id !== scoredOperation) return
+  for (const event of runtime.events.slice(scoreEventCursor)) {
+    if (event.type === 'device-changed' && event.origin === 'manual') coreScore.value = applyEvent(coreScore.value, event)
+  }
+  if (runtime.events.at(-1)?.type === 'tick') {
+    coreScore.value = applySensors(coreScore.value, Object.fromEntries(Object.values(runtime.sensors).map(value => [value.sensorId, value.valuePercentVv])), 'manual')
+  }
+  scoreEventCursor = runtime.events.length
+}
+revolutionSession.subscribe(feedCoreScore)
+function operationSettlement(session = data.activeOperation) {
+  return session?.id === scoredOperation && coreScore.value ? settleSession(coreScore.value) : null
+}
+function scoreDetails(session: OperationSession) {
+  const result = operationSettlement(session)
+  if (!result) return []
+  const details = result.assessment.details.map(rule => ({ id: rule.ruleId, kind: 'operation' as const, title: rule.stageName, type: rule.type, deviceId: rule.names.join('、'), response: rule.message, expected: rule.target == null ? '—' : String(rule.target), passed: rule.passed, score: rule.scoreChange, maxScore: rule.maxScore, message: rule.message, explanation: '' }))
+  return result.penalty ? [...details, { id: 'core-penalty', kind: 'penalty' as const, title: '报警扣分', type: 'alarm', deviceId: '', response: '', expected: '', passed: false, score: -result.penalty, maxScore: 0, message: '', explanation: '' }] : details
+}
 const ilab = useIlab()
 function platformStudentId() {
   const session = ilab.state.session, config = ilab.state.config
@@ -49,7 +73,6 @@ const storage = reactive(initial.status)
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 let saveTimer: ReturnType<typeof setTimeout> | undefined
-let observing = false
 let processingLogs = false
 const currentStudent = computed(() => data.students.find(student => student.id === platformStudentId()) ?? data.students.find(student => student.name === simulator.state.userName) ?? data.students.find(student => student.id === 'student-demo') ?? data.students[0])
 const offlineStudent = computed(() => data.students.find(student => student.id === data.offlineStudentId) ?? currentStudent.value)
@@ -299,26 +322,20 @@ function requestOperation(options: OperationOptions): boolean {
   if (!noActive()) return false
   const item = operationItems.value.find(item => item.id === options.operationId), scene = options.scene ?? item?.scene ?? undefined, flow = workflows.find(flow => flow.id === (options.flowId ?? scene?.flowId ?? item?.flowId ?? options.operationId))
   if (!flow) return fail('未找到此操作题对应的工艺流程。')
-  if (scene) { const error = validateScene(scene); if (error) return fail(error) }
-  const returnPage = options.returnPage ?? 'student', student = resolveStudent(returnPage), durationMinutes = options.durationMinutes ?? scene?.durationMinutes ?? 20
+  if (scene || !assessmentByFlow(flow.id)) return fail('未评估：此操作题没有对应的核心评分定义。')
+  const returnPage = options.returnPage ?? 'student', student = resolveStudent(returnPage), durationMinutes = options.durationMinutes ?? 20
   if (!Number.isFinite(durationMinutes) || durationMinutes < 1 || durationMinutes > 1440) return fail('操作考核时长应为 1～1440 分钟。')
-  const maxScore = options.maxScore ?? scene?.maxScore ?? 100, passPercent = options.passPercent ?? scene?.passPercent ?? 60
+  const maxScore = options.maxScore ?? 100, passPercent = options.passPercent ?? 60
   if (!Number.isFinite(maxScore) || maxScore <= 0 || maxScore > 10000 || !Number.isFinite(passPercent) || passPercent < 0 || passPercent > 100) return fail('操作总分或通过比例无效。')
   if (options.taskDeadlineAt !== undefined && (!Number.isFinite(options.taskDeadlineAt) || options.taskDeadlineAt <= Date.now())) return fail('任务已经截止，不能开始操作。')
   const launch: OperationLaunch = { id: newId('operation'), operationId: options.operationId, flowId: flow.id, title: options.title ?? item?.name ?? flow.name, mode: options.mode ?? 'practice', returnPage,
     durationMinutes, maxScore, passPercent, taskId: options.taskId ?? '', scoreVisible: options.scoreVisible !== false, ...(options.taskDeadlineAt !== undefined ? { taskDeadlineAt: options.taskDeadlineAt } : {}),
     studentId: student.id, studentNo: student.studentNo, studentName: student.name, ...(scene ? { scene: clone(scene) } : {}) }
   data.pendingLaunch = launch
-  if (safetyGateEnabled && (flow.requiresSafety || scene?.requiresSafety) && !simulator.state.safetyComplete) {
+  if (safetyGateEnabled && (flow.requiresSafety) && !simulator.state.safetyComplete) {
     simulator.state.workspaces.pendingFlowId = flow.id; simulator.notify('请先完成加注作业前安全检查。检查通过后点击“继续训练”，计时届时才开始。', 'warning'); simulator.navigate('safety'); persist(); return false
   }
   return resumePendingOperation()
-}
-function applySceneWorkload(scene?: SceneDefinition) {
-  if (!scene?.workload) return
-  const workload = normaliseWorkload(scene.workload)
-  for (const [id, patch] of Object.entries(workload.devices)) simulator.setDevice(id, patch, false)
-  simulator.record(`场景初始化工况：${scene.workloadName || workload.name}`)
 }
 function activateOperation(launch: OperationLaunch) {
   const flow = workflows.find(flow => flow.id === launch.flowId)
@@ -326,15 +343,7 @@ function activateOperation(launch: OperationLaunch) {
   const existing = data.activeOperation?.id === launch.id ? data.activeOperation : null
   if (existing) {
     existing.runReady = true; existing.observedStepIndex = 0; existing.lastLogId = simulator.state.logs[0]?.id || ''
-    existing.flowAssessmentReadyAfter = existing.recordedOps.length + 1
     data.pendingLaunch = null; simulator.state.workspaces.pendingFlowId = ''
-    applySceneWorkload(existing.scene)
-    if (existing.scene) {
-      // Restore deterministic scene actions without re-awarding past score events.
-      const actions = existing.scene.states.flatMap(state => state.groups.flatMap(group => group.events)).filter(event => existing.runtimeEvents[event.id] !== undefined && ['load', 'device'].includes(event.action.kind)).sort((a, b) => existing.runtimeEvents[a.id]! - existing.runtimeEvents[b.id]!)
-      for (const event of actions) performSceneAction(event.action, existing)
-      simulator.navigate(existing.scene.page)
-    }
     persist(); return
   }
   const startedAt = Date.now(), totalWeight = flow.steps.reduce((sum, step) => sum + (step.rules.reduce((weight, rule) => weight + Math.max(0, rule.weight ?? 1), 0) || 1), 0) || 1
@@ -344,11 +353,14 @@ function activateOperation(launch: OperationLaunch) {
     steps: flow.steps.map((step, index) => ({ id: `${launch.id}-step-${index}`, name: step.name, description: step.description, deviceId: step.deviceId || '', rules: clone(step.rules), maxScore: launch.maxScore * (step.rules.reduce((sum, rule) => sum + Math.max(0, rule.weight ?? 1), 0) || 1) / totalWeight })),
     completedSteps: [], observedStepIndex: 0, recordedOps: [], lastLogId: simulator.state.logs[0]?.id || '', runtimeEvents: {}, activeStateIds: launch.scene?.mode === 'state' ? [launch.scene.states.find(state => state.kind === 'initial')!.id, ...launch.scene.initialActiveStates] : [],
     stoppedStateIds: [], disabledStateIds: [], finished: false, autoDemoDetected: false, runReady: true }
-  if (!launch.scene && flow.assessment) session.flowAssessment = createFlowAssessment(flow.assessment, launch.maxScore)
+  if (simulator.state.coreOwned) {
+    scoredOperation = session.id
+    scoreEventCursor = revolutionSession.runtime?.events.length ?? 0
+    try { coreScore.value = createScoringSession(flow.id) } catch { coreScore.value = undefined }
+  }
   data.activeOperation = session; data.pendingLaunch = null; simulator.state.workspaces.pendingFlowId = ''
   if (launch.returnPage === 'student' && platformStudentId() === launch.studentId) ilab.beginOperation(session.id, session.startedAt)
   if (launch.returnPage === 'student') data.studentTab = 'operation'; else data.examTab = 'operation'
-  try { applySceneWorkload(launch.scene) } catch (error) { fail(error) }
   if (launch.scene) simulator.navigate(launch.scene.page)
   success(`已开始${launch.mode === 'exam' ? '操作考评' : '操作练习'}：${launch.title}，请在工艺画面手动操作。`)
 }
@@ -385,64 +397,6 @@ function resumeOperation(): boolean {
   data.pendingLaunch = clone(session); simulator.state.workspaces.pendingFlowId = session.flowId
   return resumePendingOperation()
 }
-function performSceneAction(action: SceneDefinition['states'][number]['groups'][number]['events'][number]['action'], session: OperationSession) {
-  const id = action.stateId
-  if (action.kind === 'activate' && !session.disabledStateIds.includes(id)) { if (!session.activeStateIds.includes(id)) session.activeStateIds.push(id); session.stoppedStateIds = session.stoppedStateIds.filter(value => value !== id) }
-  if (action.kind === 'stop' || action.kind === 'disable') { session.activeStateIds = session.activeStateIds.filter(value => value !== id); if (!session.stoppedStateIds.includes(id)) session.stoppedStateIds.push(id); if (action.kind === 'disable' && !session.disabledStateIds.includes(id)) session.disabledStateIds.push(id) }
-  if (action.kind === 'load' && action.workload) { for (const [deviceId, patch] of Object.entries(normaliseWorkload(action.workload).devices)) simulator.setDevice(deviceId, patch, false); simulator.record(`场景动作：加载工况 ${action.workloadName}`) }
-  if (action.kind === 'device') { simulator.setDevice(action.deviceId, { [action.property]: action.property === 'value' ? action.value : action.boolValue }, false); simulator.record(`场景动作：设备设置 ${action.deviceId}`, action.deviceId) }
-  if (action.kind === 'notify') simulator.notify(`场景提示：${action.message}`)
-}
-function observeOperation() {
-  const session = data.activeOperation
-  if (!session || session.finished || observing || !session.runReady || (session.deadlineAt !== null && Math.max(Date.now(), now.value) >= session.deadlineAt)) return
-  observing = true
-  try {
-    if (simulator.state.flowId !== session.flowId) return
-    if (simulator.state.autoDemo) { session.autoDemoDetected = true; session.observedStepIndex = simulator.state.stepIndex; return }
-    if (!session.scene) {
-      if (session.flowAssessment && session.recordedOps.length >= (session.flowAssessmentReadyAfter ?? 1)) {
-        const frameAt = Math.max(now.value, Date.now())
-        if (session.lastFlowAssessmentAt !== frameAt) {
-          session.lastFlowAssessmentAt = frameAt
-          const result = feedFlowAssessment(session.flowAssessment, simulator.state.devices, frameAt)
-          session.flowAssessment = result.runtime
-          if (result.advanced) simulator.record(`原 WPF 阶段结算：${result.runtime.definition.stages[result.runtime.nextStageIndex - 1]?.name}`)
-          if (result.completed) { session.finished = true; simulator.stopFlow(); simulator.notify('原操作题评分阶段已全部结算，请返回工作台交卷保存实际成绩。', 'success'); return }
-        }
-      }
-      const next = Math.min(simulator.state.stepIndex, session.steps.length)
-      if (next > session.observedStepIndex) for (let index = session.observedStepIndex; index < next; index++) {
-        const step = session.steps[index]
-        if (step && !session.completedSteps.includes(step.id)) session.completedSteps.push(step.id)
-      }
-      session.observedStepIndex = next
-      if (!session.flowAssessment && next >= session.steps.length && !session.finished) { session.finished = true; simulator.notify('操作流程已完成，请返回工作台交卷保存实际成绩。', 'success') }
-      return
-    }
-    if (session.scene.mode === 'sequence') return
-    const context = () => ({ devices: simulator.state.devices, elapsedSeconds: (now.value - session.startedAt) / 1000, recordedOps: session.recordedOps, activeStateIds: session.activeStateIds, stoppedStateIds: session.stoppedStateIds, disabledStateIds: session.disabledStateIds })
-    const initialState = session.scene.states.find(state => state.kind === 'initial')
-    if (initialState && !initialState.conditions.every(condition => evaluateCondition(condition, context()))) return
-    let budget = 50, changed = true
-    while (changed && budget-- > 0) {
-      changed = false
-      for (const state of session.scene.states) {
-        if (!session.activeStateIds.includes(state.id) || !state.conditions.every(condition => evaluateCondition(condition, context()))) continue
-        for (const group of state.groups) for (const event of group.events) {
-          if (session.runtimeEvents[event.id] !== undefined || !evaluateCondition(event.condition, context())) continue
-          session.runtimeEvents[event.id] = Date.now(); changed = true
-          performSceneAction(event.action, session); simulator.record(`本地场景事件：${state.name} / ${event.name || group.name}`)
-        }
-      }
-    }
-    const final = session.scene.states.find(state => state.kind === 'final')
-    if (final && session.activeStateIds.includes(final.id) && final.conditions.every(condition => evaluateCondition(condition, context())) && !session.finished) { session.finished = true; simulator.stopFlow(); simulator.notify('已满足场景终止条件，请返回工作台交卷。', 'success') }
-  } catch (error) { fail(error) }
-  finally { observing = false }
-}
-watch(() => [simulator.state.stepIndex, simulator.state.flowId, simulator.state.autoDemo], observeOperation)
-watch(() => simulator.state.devices, observeOperation, { deep: true })
 function consumeLogs() {
   if (processingLogs) return
   processingLogs = true
@@ -476,18 +430,23 @@ function consumeLogs() {
       }
       holder.lastLogId = logs[0]?.id || ''
     }
-    observeOperation()
   } finally { processingLogs = false }
 }
 watch(() => simulator.state.logs[0]?.id, consumeLogs)
 function submitOperation(reason: 'manual' | 'timeout' = 'manual'): WorkspaceScore | null {
   const session = data.activeOperation
   if (!session) return null
-  consumeLogs(); observeOperation()
+  consumeLogs()
   if (session.deadlineAt && Math.max(Date.now(), now.value) >= session.deadlineAt) reason = 'timeout'
-  const score = makeScore(session, 'operation', operationDetails(session), reason, reason === 'timeout' ? session.deadlineAt ?? Date.now() : Date.now())
+  const settlement = operationSettlement(session)
+  if (!settlement) { fail('未评估：当前会话没有可用的核心评分记录。'); cancelAssessment(); return null }
+  const score = makeScore(settlement ? { ...session, maxScore: settlement.maxScore } : session, 'operation', scoreDetails(session), reason, reason === 'timeout' ? session.deadlineAt ?? Date.now() : Date.now())
+  if (settlement) {
+    score.score = settlement.finalScore
+    score.passed = settlement.maxScore > 0 && settlement.finalScore / settlement.maxScore * 100 >= session.passPercent
+    score.notes = `由 Revolution 评分会话结算：${settlement.definitionId}`
+  }
   if (session.autoDemoDetected) score.notes += ' 检测到自动演示，自动推进的步骤不计入手动考核。'
-  if (session.flowAssessment) score.notes += `\n原 WPF 阶段判分：${session.flowAssessment.definition.source}\n${session.flowAssessment.notes.join('\n')}`
   // Freeze the real operation evidence before the existing local session is cleared.
   ilab.submitOperation(session, score)
   data.activeOperation = null; data.pendingLaunch = null; simulator.state.workspaces.pendingFlowId = ''; simulator.stopFlow(); finishScore(score, session.returnPage); return score
@@ -515,7 +474,7 @@ function tickAssessments(at = Date.now()) {
   // Deadlines take precedence over late device changes and scene timers.
   if (data.activeTheory?.deadlineAt && at >= data.activeTheory.deadlineAt) submitTheory('timeout')
   if (data.activeOperation?.deadlineAt && at >= data.activeOperation.deadlineAt) submitOperation('timeout')
-  consumeLogs(); observeOperation()
+  consumeLogs()
 }
 function startClock() {
   if (timer || typeof window === 'undefined') return
@@ -598,14 +557,14 @@ function importWorkspace(text: string): boolean {
   } catch (error) { return fail(error) }
 }
 function exportRecovery() { if (storage.recoveryData) downloadText('工作台损坏数据原始备份.json', storage.recoveryData, 'application/json;charset=utf-8') }
-function operationProgress(session = data.activeOperation) { if (!session) return 0; const details = operationDetails(session); return round(Math.max(0, details.reduce((sum, detail) => sum + detail.score, 0)) / session.maxScore * 100) }
+function operationProgress(session = data.activeOperation) { const result = operationSettlement(session); return result?.maxScore ? round(result.finalScore / result.maxScore * 100) : null }
 
 export function useWorkspace() {
   startClock()
   return { data, state: data, storage, now, currentStudent, offlineStudent, tags, active, myScores, operationItems, persist, resolveStudent, returnToAssessment, tickAssessments,
     saveStudent, removeStudent, setOfflineIdentity, saveQuestion, deleteQuestions, importQuestions, savePaper, deletePaper, importPapers,
     newTask, saveTask, publishTask, withdrawTask, deleteTask, taskStatus, taskStudents, taskScores, taskCompletion, canSeeTask, availableTask, startTask,
-    startTheory, selectAnswer, revealAnswer, toggleFavourite, submitTheory, requestOperation, resumePendingOperation, resumeOperation, submitOperation, cancelAssessment, operationProgress,
+    startTheory, selectAnswer, revealAnswer, toggleFavourite, submitTheory, requestOperation, resumePendingOperation, resumeOperation, submitOperation, cancelAssessment, operationProgress, operationSettlement, scoreDetails,
     saveScene, editScene, deleteScene, importScene, toggleRecording, addFiles, publishFile, canReadFile, downloadFile, getFile, removeFile,
     exportScores, removeScores, exportWorkspace, importWorkspace, exportRecovery, clone, newId, matches, safeName, sceneFromWorkflow }
 }

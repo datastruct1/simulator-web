@@ -2,18 +2,27 @@
 import { computed, ref, watch } from 'vue'
 import UiIcon from '../common/UiIcon.vue'
 import { useSimulator } from '../../state/simulator'
+import { revolutionSession } from '../../integrations/revolution/session'
 
-const { state, currentFlow, currentStep, nextStep, stopFlow, openModal } = useSimulator()
+const { state, currentFlow, stopFlow } = useSimulator()
 const collapsed = ref(false)
-const percentage = computed(() => currentFlow.value ? Math.round(state.stepIndex / currentFlow.value.steps.length * 100) : 0)
-const runStatus = computed(() => state.flowRunning ? state.paused ? '已暂停' : '正在运行' : state.stepIndex >= (currentFlow.value?.steps.length || 0) ? '已完成' : '已停止')
+const frame = computed(() => revolutionSession.derived?.stages)
 watch(() => state.flowId, () => { collapsed.value = false })
 </script>
 
 <template>
-  <aside v-if="state.flowId && currentFlow && !state.workspaces.activeAssessment?.customScene && !(state.workspaces.activeAssessment?.kind === 'operation' && state.workspaces.activeAssessment?.mode === 'exam')" class="flow-progress" :class="{ collapsed }" aria-label="流程操作进度">
-    <header @click="collapsed = !collapsed"><UiIcon name="Workflow" :size="16" /><strong>{{ currentFlow.name }}</strong><span class="flow-mode">{{ state.autoDemo ? '演示' : '手动' }}</span><UiIcon :name="collapsed ? 'ChevronUp' : 'ChevronDown'" :size="15" /></header>
-    <template v-if="!collapsed"><div class="progress-content"><div class="progress-top"><span>{{ runStatus }}</span><strong>{{ percentage }}%</strong></div><div class="progress-track"><i :style="{ width: `${percentage}%` }" /></div><div class="current-step"><span>{{ currentStep?.stage || '完成' }}</span><strong>{{ currentStep?.name || '全部操作步骤已完成' }}</strong><p>{{ currentStep?.description || '可以保存工况，或开始下一个流程。' }}</p></div><div class="step-preview"><div v-for="(step, index) in currentFlow.steps.slice(Math.max(0, state.stepIndex - 1), state.stepIndex + 3)" :key="index" :class="{ done: state.stepIndex > Math.max(0, state.stepIndex - 1) + index, active: state.stepIndex === Math.max(0, state.stepIndex - 1) + index }"><i /><span>{{ step.name }}</span></div></div></div><footer><button class="btn btn-sm" title="完整操作提示" @click="openModal('hint', '操作提示')"><UiIcon name="ListChecks" :size="14" />步骤</button><button v-if="state.flowRunning" class="btn btn-sm" @click="state.paused = !state.paused"><UiIcon :name="state.paused ? 'Play' : 'Pause'" :size="14" />{{ state.paused ? '继续' : '暂停' }}</button><button v-if="state.flowRunning" class="btn btn-primary btn-sm" @click="nextStep()">{{ state.autoDemo ? '下一步' : '确认操作' }}<UiIcon name="ChevronRight" :size="14" /></button><button v-else class="btn btn-primary btn-sm" @click="stopFlow(); state.flowId = ''">收起</button></footer></template>
+  <aside v-if="state.flowId && currentFlow && state.workspaces.activeAssessment?.mode !== 'exam'" class="flow-progress" :class="{ collapsed }" aria-label="流程状态">
+    <header @click="collapsed = !collapsed"><UiIcon name="Workflow" :size="16"/><strong>{{ currentFlow.name }}</strong><UiIcon :name="collapsed ? 'ChevronUp' : 'ChevronDown'" :size="15"/></header>
+    <template v-if="!collapsed">
+      <div class="progress-content">
+        <div class="progress-top">{{ !frame ? '已停止' : state.paused ? '已暂停' : '正在运行' }}<strong v-if="frame">完成判据未确认</strong></div>
+        <div v-if="frame" class="step-preview"><div v-for="(stage, index) in frame.stages" :key="index" :class="{done: stage.ready}"><i/><span>{{ stage.name }} · {{ stage.ready ? '条件已满足' : '条件未满足' }}</span></div></div>
+      </div>
+      <footer>
+        <button v-if="frame" class="btn btn-sm" @click="state.paused = !state.paused">{{ state.paused ? '继续' : '暂停' }}</button>
+        <button class="btn btn-sm" @click="stopFlow(); state.flowId = ''">{{ frame ? '停止' : '收起' }}</button>
+      </footer>
+    </template>
   </aside>
 </template>
 

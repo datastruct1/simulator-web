@@ -5,7 +5,7 @@ import type { DeviceState } from '../../types/simulator'
 import type { SceneNode } from '../../types/scene'
 import { gaugeVisualKind } from '../scene/gauge'
 import { nodeRange, nodeUnit, nodeValue } from '../scene/scenes'
-import { deviceView, deviceStatus, kindLabel, sensorDefinition, sensorConfiguration, thresholdLabels, thresholdErrors, nullableNumber, numberValue, clone, locateDevice, checkSensorAlarms } from './toolHelpers'
+import { deviceView, deviceStatus, kindLabel, sensorDefinition, sensorConfiguration, thresholdLabels, thresholdErrors, nullableNumber, numberValue, clone, locateDevice } from './toolHelpers'
 import { useHistoryRecorder, sampleHistory } from './history'
 import DeviceVisual from './DeviceVisual.vue'
 import TrendChart from '../common/TrendChart.vue'
@@ -167,7 +167,6 @@ function apply(exit = false) {
     action = `控制值 ${draft.value}，${draft.startRequested ? '投入' : '退出'}，${draft.mode}`
   }
   if (!setDevice(current.id, patch)) return
-  if (isSensor.value) checkSensorAlarms(ensureDevice(current.id))
   record(action, current.id)
   sampleHistory(true)
   notify(`${current.id} 操作已应用。`, 'success')

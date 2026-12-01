@@ -84,11 +84,9 @@ async function importFile(event: Event) {
 function recordLocalCleanup() {
   confirming.value = ''
   const cleared = state.logs.length
-  const alarms = state.alarms.length
   state.logs = []
-  state.alarms = []
   state.toasts = []
-  record(`清理本地日志 ${cleared} 条、告警 ${alarms} 条（仅浏览器内存，不影响任何服务器）`)
+  record(`清理系统日志 ${cleared} 条；核心告警不受影响。`)
   notify('本地日志与告警已清理。', 'success')
 }
 function packageExport() {

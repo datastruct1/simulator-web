@@ -134,24 +134,4 @@ export function thresholdErrors(config: SensorConfiguration, min: number, max: n
   return errors
 }
 
-export function checkSensorAlarms(device: DeviceState) {
-  // Only explicitly configured sensors raise alerts here; uninitialized diagram symbols are not treated as measurements.
-  if (device.alarmEnabled !== true || device.enabled === false) return
-  const { state, record } = useSimulator()
-  const lowLow = nullableNumber(device.lowLow), low = nullableNumber(device.low)
-  const high = nullableNumber(device.high), highHigh = nullableNumber(device.highHigh)
-  const conditions = [
-    { active: lowLow !== null && device.value <= lowLow, label: '低低切断或投入', value: lowLow, level: '严重' as const },
-    { active: low !== null && device.value <= low, label: '低报警', value: low, level: '警告' as const },
-    { active: high !== null && device.value >= high, label: '高报警', value: high, level: '警告' as const },
-    { active: highHigh !== null && device.value >= highHigh, label: '高高切断', value: highHigh, level: '严重' as const },
-  ]
-  for (const condition of conditions) {
-    if (!condition.active) continue
-    const code = `${device.id} · ${condition.label}`
-    if (state.alarms.some(alarm => alarm.deviceId === device.id && alarm.message.startsWith(code) && !alarm.acknowledged)) continue
-    state.alarms.unshift({ id: `sensor-${Date.now()}-${condition.label}-${device.id}`, time: new Date().toLocaleString('zh-CN', { hour12: false }), deviceId: device.id,
-      level: condition.level, message: `${code}：${device.value.toFixed(2)} ${device.unit}（设定 ${condition.value}）`, acknowledged: false })
-    record(`${condition.label}：测量值 ${device.value} ${device.unit}`, device.id, condition.level)
-  }
-}
+

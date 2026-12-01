@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, reactive, watch, type WatchStopHandle } from 'vue'
 import { useSimulator } from '../../state/simulator'
-import { checkSensorAlarms, findDevice } from './toolHelpers'
+import { findDevice } from './toolHelpers'
 
 export interface TrendPoint { time: number; value: number; elapsed?: number }
 export interface TrendSeries { name: string; points: readonly TrendPoint[]; color?: string; unit?: string }
@@ -27,7 +27,6 @@ export function sampleHistory(force = false) {
       points.push({ time: now, value: device.value, elapsed: state.elapsed })
       if (points.length > 900) points.splice(0, points.length - 900)
     }
-    if (['sensor', 'gauge', 'digital-gauge'].includes(device.kind)) checkSensorAlarms(device)
   }
 }
 export function clearHistory(id?: string) {

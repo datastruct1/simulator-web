@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { sensorDefinitions, sensorRooms, type SensorDefinition } from '../../data/tools'
 import { useSimulator } from '../../state/simulator'
-import { clone, deviceView, findDevice, sensorConfiguration, nullableNumber, thresholdLabels, thresholdErrors, openDevice, downloadCsv, readJsonFile, errorMessage, checkSensorAlarms } from './toolHelpers'
+import { clone, deviceView, findDevice, sensorConfiguration, nullableNumber, thresholdLabels, thresholdErrors, openDevice, downloadCsv, readJsonFile, errorMessage } from './toolHelpers'
 import ToolTable from './ToolTable.vue'
 
 interface SensorDraft extends Omit<SensorDefinition,'lowLow'|'low'|'high'|'highHigh'> {
@@ -46,7 +46,6 @@ function save(exit = false, selectedOnly = false) {
     if (!device.enabled) { notify(`${row.id} 已锁定，须先复位才能保存参数。`,'warning'); continue }
     setDevice(device.id,{...rowData(row),kind:'sensor',name:row.name,room:row.room,sensorType:row.sensorType,unit:row.unit,min:row.min,max:row.max},false)
     record(`保存传感器报警参数 · 低低=${nullableNumber(row.lowLow) ?? '无'}，低=${nullableNumber(row.low) ?? '无'}，高=${nullableNumber(row.high) ?? '无'}，高高=${nullableNumber(row.highHigh) ?? '无'}，报警${row.alarmEnabled ? '启用' : '停用'}`,device.id)
-    checkSensorAlarms(device)
     baseline.value[row.id] = JSON.stringify(rowData(row))
     saved++
   }

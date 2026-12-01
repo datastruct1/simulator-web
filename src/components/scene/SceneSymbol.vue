@@ -16,7 +16,8 @@ const font = computed(() => legendLabel.value ? 17 : nodeNumber(props.node, 'fon
 const a = (key: string, fallback = '') => nodeAttribute(props.node, key, fallback)
 const n = (key: string, fallback = 0) => nodeNumber(props.node, key, fallback)
 const paint = (name: string) => `url(#${props.uid}-${name})`
-const value = computed(() => nodeValue(props.node, props.device))
+const unknownCoreValue = computed(() => ['sensor','gauge','digital-gauge','digital-screen','level','tank','water-tank'].includes(props.node.kind) && (props.device?.noData === true || props.device?.mode === 'unknown'))
+const value = computed(() => unknownCoreValue.value ? Number.NaN : nodeValue(props.node, props.device))
 const unit = computed(() => nodeUnit(props.node, props.device))
 const enabled = computed(() => props.freeManual || props.device?.enabled !== false && props.node.attributes?.enabled !== false)
 const working = computed(() => props.node.kind === 'valve' || props.device?.kind === 'valve' ? value.value > 0 : props.device?.working ?? Boolean(props.node.attributes?.checked))
@@ -60,10 +61,10 @@ const gaugeRatio = computed(() => {
   const max = props.node.kind === 'level' && props.device ? props.device.max : gaugeMax.value
   return Math.max(0, Math.min(1, (value.value - min) / Math.max(0.000001, max - min)))
 })
-const tankPercent = computed(() => Math.max(0, Math.min(100, value.value * ((props.device?.max ?? 1) <= 1 ? 100 : 1))))
+const tankPercent = computed(() => Number.isFinite(value.value) ? Math.max(0, Math.min(100, value.value * ((props.device?.max ?? 1) <= 1 ? 100 : 1))) : Number.NaN)
 const waterTankImageHeight = computed(() => Math.min(h.value, w.value * 0.664 * 559 / 346))
 const waterTankLevelX = computed(() => Math.min(w.value * 0.733, w.value * 0.497 + waterTankImageHeight.value * 0.45 - w.value * 0.221 - 2))
-const waterTankLevel = computed(() => Math.max(0, Math.min(1, (value.value - (props.device?.min ?? 0)) / Math.max(0.000001, (props.device?.max ?? 100) - (props.device?.min ?? 0)))))
+const waterTankLevel = computed(() => Number.isFinite(value.value) ? Math.max(0, Math.min(1, (value.value - (props.device?.min ?? 0)) / Math.max(0.000001, (props.device?.max ?? 100) - (props.device?.min ?? 0)))) : Number.NaN)
 const stationImage = computed(() => {
   const type = /车|船|岸|站/.test(props.device?.mode ?? '') ? props.device!.mode : props.stationType || a('stationType', '加注车')
   return `/simulator-web/assets/controls/FuelStation/${/船|ship/i.test(type) ? 'FuelShip.png' : /岸|站|coast/i.test(type) ? '1.png' : 'FuelCar.png'}`
@@ -121,13 +122,13 @@ function inputValue(event: Event) {
 
     <template v-else-if="node.kind === 'tank'">
       <rect x="1" y="1" :width="Math.max(0, w - 2)" :height="Math.max(0, h - 2)" :rx="w * 150 / 605" :ry="h * 150 / 405" :fill="paint('tank')" stroke="black" stroke-width="2" />
-      <text :x="w / 2" :y="h - Math.max(3, h * 0.025)" text-anchor="middle" :font-size="Math.min(w * 30 / 605, h * 0.08)" fill="black">当前罐体容量：{{ tankPercent.toFixed(2) }}%</text>
+      <text :x="w / 2" :y="h - Math.max(3, h * 0.025)" text-anchor="middle" :font-size="Math.min(w * 30 / 605, h * 0.08)" fill="black">当前罐体容量：{{ Number.isFinite(tankPercent) ? tankPercent.toFixed(2) + '%' : '—' }}</text>
     </template>
 
     <template v-else-if="node.kind === 'water-tank'">
       <image :href="image" :x="w * 0.165" :y="-h * 0.028" :width="w * 0.664" :height="h" preserveAspectRatio="xMidYMid meet" :transform="`rotate(90 ${w * 0.497} ${h * 0.472})`" />
       <rect data-water-tank-level-frame :x="waterTankLevelX" :y="h * 0.36" :width="w * 0.221" :height="h * 0.228" fill="white" stroke="black" stroke-width="1" />
-      <rect data-water-tank-level-fill :x="waterTankLevelX + w * 0.006" :y="h * (0.58 - 0.21 * waterTankLevel)" :width="w * 0.207" :height="h * 0.21 * waterTankLevel" fill="#00cc00" opacity="0.7" />
+      <rect v-if="Number.isFinite(waterTankLevel)" data-water-tank-level-fill :x="waterTankLevelX + w * 0.006" :y="h * (0.58 - 0.21 * waterTankLevel)" :width="w * 0.207" :height="h * 0.21 * waterTankLevel" fill="#00cc00" opacity="0.7" />
     </template>
 
     <image v-else-if="['nitrogen-cylinder', 'balance-tank', 'heater', 'filter', 'dual-filter', 'image'].includes(node.kind)" :href="image" :width="w" :height="h" :preserveAspectRatio="['nitrogen-cylinder', 'balance-tank', 'heater', 'dual-filter'].includes(node.kind) ? 'none' : 'xMidYMid meet'" />
@@ -139,7 +140,7 @@ function inputValue(event: Event) {
       <line v-for="index in 11" :key="index" x1="0" :x2="index % 5 === 1 ? w * 0.6 : w * 0.3" :y1="h * (index - 1) / 10" :y2="h * (index - 1) / 10" stroke="black" stroke-width="0.7" />
     </template>
 
-    <GaugeFace v-else-if="gaugeKind" :kind="gaugeKind" :width="w" :height="h" :value="value" :unit="unit" :min="readingRange.min" :max="readingRange.max" :attributes="node.attributes" :dial-fill="paint('dial')" />
+    <g v-else-if="gaugeKind"><GaugeFace v-if="Number.isFinite(value)" :kind="gaugeKind" :width="w" :height="h" :value="value" :unit="unit" :min="readingRange.min" :max="readingRange.max" :attributes="node.attributes" :dial-fill="paint('dial')"/><text v-else data-core-no-data :x="w/2" :y="h/2" text-anchor="middle" dominant-baseline="central" :font-size="Math.min(w,h)*.22" fill="#586b79">—</text></g>
 
     <svg v-else-if="node.kind === 'control-button'" :width="w" :height="h" viewBox="0 0 120 102" preserveAspectRatio="xMidYMid meet" overflow="visible">
       <rect width="120" height="38" fill="DimGray" stroke="black" stroke-width="2" />
