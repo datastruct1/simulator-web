@@ -91,7 +91,7 @@ function deviceFor(node: SceneNode): SceneDevice | undefined {
     const runtime = corePipe.runtime.value
     if (['sensor','gauge','digital-gauge','level','tank','water-tank'].includes(node.kind)) {
       const value = runtime && readCoreMeasurement(runtime, node.deviceId)
-      return { id: node.deviceId, name: node.label || node.deviceId, kind: node.kind, value: value ?? Number.NaN, unit: value === undefined ? '' : '%', working: false, error: false, enabled: false, mode: '', min: 0, max: 100, noData: value === undefined }
+      return { id: node.deviceId, name: node.label || node.deviceId, kind: node.kind, value: value ?? Number.NaN, unit: value === undefined ? '' : '%', working: false, error: false, enabled: original?.enabled ?? node.attributes?.enabled !== false, mode: original?.mode ?? '', min: original?.min ?? 0, max: original?.max ?? 100, noData: value === undefined }
     }
     if (original && revolutionSession.isRegistered(node.deviceId)) {
       const active = runtime?.devices[node.deviceId] === true
