@@ -7,6 +7,7 @@
  */
 import { inletTags, ventTags, type FlowId } from './bunkeringTopology'
 import { branches, branchSegmentPairs } from './auxiliaryBranches'
+import { FLOW_EDGES } from './flowEdges'
 
 export type FlowEdgeHit = Readonly<{
   edgeId: string
@@ -89,8 +90,21 @@ function branchHits(pair: DevicePair, processId: string): FlowEdgeHit[] {
       if (!forward && !reverse) continue
       hits.push({ edgeId: segment.edgeId, forward, branchId: branch.id })
     }
+    const segments=branchSegmentPairs(branch),first=segments[0],last=segments.at(-1)
+    const sourceAliases=branch.id==='recovery.waste.wpf-state'?['MethanolSource']:branch.medium==='nitrogen'?['NitSource','NitSource02','NitrogenSupply']:branch.medium==='methanol'?['MethanolSource','T101','FuelTank']:['T102','WasteSource']
+    const sinkAliases=[branch.sinkLabel,`Outdoor@${branch.valves.at(-1)??''}`,'MethanolTank','T101','T102'].filter(Boolean)
+    if(first?.toTag && sourceAliases.includes(pair[0]) && pair[1]===first.toTag) hits.push({edgeId:first.edgeId,forward:true,branchId:branch.id})
+    else if(first?.toTag && sourceAliases.includes(pair[1]) && pair[0]===first.toTag) hits.push({edgeId:first.edgeId,forward:false,branchId:branch.id})
+    if(last?.fromTag && sinkAliases.includes(pair[1]) && pair[0]===last.fromTag) hits.push({edgeId:last.edgeId,forward:true,branchId:branch.id})
+    else if(last?.fromTag && sinkAliases.includes(pair[0]) && pair[1]===last.fromTag) hits.push({edgeId:last.edgeId,forward:false,branchId:branch.id})
   }
-  return hits
+  const exact=FLOW_EDGES[processId]??[]
+  for(const edge of exact){
+    const forward=edge.from.businessId===pair[0]&&edge.to.businessId===pair[1]
+    const reverse=edge.from.businessId===pair[1]&&edge.to.businessId===pair[0]
+    if(forward||reverse)hits.push({edgeId:edge.coreEdgeId,forward})
+  }
+  return [...new Map(hits.map(hit=>[hit.edgeId,hit])).values()]
 }
 
 /** 返回一个设备对在某流程下的全部候选边；空数组 = 未映射。 */

@@ -10,7 +10,7 @@ test('M1-c maps evidence-backed pipes only and keeps unmapped pipe empty',async(
  const core=await loadRevolutionCore();
  for(const page of ['bunkering','bunkering-front']){
   const drawing=buildPipingGeometry(getScene(page).nodes),stats=mappingCounts(page,drawing)
-  assert.deepEqual(stats, page === 'bunkering' ? {total:37,mapped:16,unmapped:21} : {total:26,mapped:11,unmapped:15})
+  assert.deepEqual(stats, page === 'bunkering' ? {total:37,mapped:16,unmapped:21} : {total:26,mapped:12,unmapped:14})
   let runtime=core.initialRuntime();runtime=core.dispatch(runtime,{type:'start',processId:'bunkering',statePolicy:'reset'});const states=corePipeStates(page,drawing,runtime,core.deriveRuntime(runtime))
   for(const pipe of drawing.pipes){const entry=map.pages[page]?.[String(pipe.pipeId)];if(!entry){assert.equal(states[pipe.id]?.filled,false);assert.equal(states[pipe.id]?.flowing,false)}}
  }
