@@ -17,7 +17,7 @@ registerHooks({
     }
   },
   load(url, context, nextLoad) {
-    if (url.endsWith('.json') && url.includes('/src/data/')) {
+    if (url.endsWith('.json') && url.includes('/src/')) {
       const result = nextLoad(url, { ...context, format: 'json', importAttributes: { type: 'json' } })
       return { format: 'module', source: `export default ${String(result.source)}`, shortCircuit: true }
     }

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "flowId": "port-binding-fixture",
+  "source": { "node": "N2", "medium": "nitrogen", "active": true },
+  "sinks": ["SINK"],
+  "devices": [
+    { "businessId": "V1", "routes": [{ "from": "left", "to": "right" }, { "from": "top", "to": "bottom" }], "active": true },
+    { "businessId": "V2", "routes": [{ "from": "left", "to": "right" }, { "from": "top", "to": "bottom" }], "active": true }
+  ],
+  "edges": [
+    { "id": "e1", "from": { "node": "N2", "port": "out" }, "to": { "node": "dev:V1", "port": "left" } },
+    { "id": "e2", "from": { "node": "dev:V1", "port": "right" }, "to": { "node": "dev:V2", "port": "left" } },
+    { "id": "e3", "from": { "node": "dev:V2", "port": "right" }, "to": { "node": "SINK", "port": "left" } }
+  ]
+}

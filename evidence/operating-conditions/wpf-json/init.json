@@ -1,0 +1,962 @@
+{
+    "Zeros": [
+        {
+            "Name": "V1608",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "Tit42",
+            "Doubles": {
+                "RangeMin": -20,
+                "RangeMax": 80,
+                "SystemOperateValue": 23.5
+            },
+            "Booleans": {
+                "IsUpdateCutOff": false,
+                "IsLowTriggerActive": false,
+                "IsHighTriggerActive": false,
+                "IsLowAlertActive": false,
+                "IsHighAlertActive": false,
+                "HasLowTriggerBeenActivated": false,
+                "HasHighTriggerBeenActivated": false,
+                "HasLowAlertBeenActivated": false,
+                "HasHighAlertBeenActivated": false,
+                "IsEnableAllAlert": true
+            }
+        },
+        {
+            "Name": "Tit41",
+            "Doubles": {
+                "RangeMin": -20,
+                "RangeMax": 80,
+                "SystemOperateValue": 23.5
+            },
+            "Booleans": {
+                "IsUpdateCutOff": false,
+                "IsLowTriggerActive": false,
+                "IsHighTriggerActive": false,
+                "IsLowAlertActive": false,
+                "IsHighAlertActive": false,
+                "HasLowTriggerBeenActivated": false,
+                "HasHighTriggerBeenActivated": false,
+                "HasLowAlertBeenActivated": false,
+                "HasHighAlertBeenActivated": false,
+                "IsEnableAllAlert": true
+            }
+        },
+        {
+            "Name": "M1001",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1206",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1001",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1102",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1102",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1442",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "P401",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsPowerOn": true,
+                "HasContent": true
+            }
+        },
+        {
+            "Name": "H1241",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1412",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1406",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1412",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1203",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1203",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "P202",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsPowerOn": false,
+                "HasContent": false
+            }
+        },
+        {
+            "Name": "H1503",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1421",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1503",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1232",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1202",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1421",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1403",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1403",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1202",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "C1701",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "A1701",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1208",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1701",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1601",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1601",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "Engine02",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsStart": false,
+                "HasFuel": false,
+                "CanEnd": true
+            }
+        },
+        {
+            "Name": "V1205",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1606",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1003",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1003",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1210",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1301",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1432",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1301",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1231",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1301",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1231",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1201",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "T101",
+            "Doubles": {
+                "CurrentCapacity": 0,
+                "MaxCapacity": 100,
+                "Percentage": 0
+            },
+            "Booleans": {
+                "CanMethanolSupply": false,
+                "CanEnd": true
+            }
+        },
+        {
+            "Name": "C1201",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "P101",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsPowerOn": false,
+                "HasContent": false
+            }
+        },
+        {
+            "Name": "M1201",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1402",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1402",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1201",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1201",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1411",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1423",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1411",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "Engine01",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsStart": false,
+                "HasFuel": false,
+                "CanEnd": true
+            }
+        },
+        {
+            "Name": "P402",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsPowerOn": false,
+                "HasContent": false
+            }
+        },
+        {
+            "Name": "H1710",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "C1702",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1605",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1702",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1002",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1604",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1002",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "P201",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsPowerOn": false,
+                "HasContent": false
+            }
+        },
+        {
+            "Name": "V1604",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "C01",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1703",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1230",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1405",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1422",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1207",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1243",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1422",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1609",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1404",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1404",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1207",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1501",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1242",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1302",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1501",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1501",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1302",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1302",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "C1401",
+            "Doubles": {
+                "SystemOperateValveDegree": 75
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1212",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1502",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1401",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1401",
+            "Doubles": {
+                "SystemOperateValveDegree": 100
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1502",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1502",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "H1711",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1603",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "T102",
+            "Doubles": {
+                "CurrentCapacity": 0,
+                "MaxCapacity": 100,
+                "Percentage": 0
+            },
+            "Booleans": {
+                "CanMethanolSupply": false,
+                "CanEnd": true
+            }
+        },
+        {
+            "Name": "P102",
+            "Doubles": {},
+            "Booleans": {
+                "SystemOperateIsPowerOn": false,
+                "HasContent": false
+            }
+        },
+        {
+            "Name": "V1603",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1602",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1602",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "D1101",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "M1101",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1101",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        },
+        {
+            "Name": "V1214",
+            "Doubles": {
+                "SystemOperateValveDegree": 0
+            },
+            "Booleans": {
+                "IsEnable": true
+            }
+        }
+    ]
+}

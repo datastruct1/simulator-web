@@ -1,0 +1,3 @@
+/** Qualitative operating condition, not topology or a completion/assessment rule. */
+export const shipInertingValves=Object.freeze(['V1701','V1702','V1609','V1602','C1701','H1710','H1242','H1243','D1604','M1602','M1102'])
+export function shipInertingStatus(devices:Readonly<Record<string,boolean>>,pressure:boolean,running:boolean){const missing=shipInertingValves.filter(id=>devices[id]!==true);return Object.freeze({nitrogenPathEnabled:running&&pressure&&missing.length===0,missing:Object.freeze(missing)})}

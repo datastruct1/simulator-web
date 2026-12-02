@@ -1,0 +1,4 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {shipInertingStatus,shipInertingValves} from '../../src/integrations/revolution/core/shipInerting'
+test('ship inerting operating condition requires pressure, running and handbook-listed valves',()=>{const all=Object.fromEntries(shipInertingValves.map(x=>[x,true]));assert.equal(shipInertingStatus(all,true,true).nitrogenPathEnabled,true);assert.equal(shipInertingStatus(all,false,true).nitrogenPathEnabled,false);assert.equal(shipInertingStatus(all,true,false).nitrogenPathEnabled,false);for(const id of shipInertingValves)assert.equal(shipInertingStatus({...all,[id]:false},true,true).nitrogenPathEnabled,false)})

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "source": "Simulator.Desktop/Resources/Jsons",
+  "files": [
+    {
+      "name": "init.json",
+      "sha256": "82435c8b286564b0c6dd941a08ac8de1535027417bd64f06ebec15c4abd3469a",
+      "bytes": 23945,
+      "records": 104
+    },
+    {
+      "name": "jiazhu.json",
+      "sha256": "72b286da50ec9a2e142430de5e095eab4533207d0280331fddf07e33676b0dd0",
+      "bytes": 56747,
+      "records": 178
+    },
+    {
+      "name": "供应扫气.json",
+      "sha256": "8f9293e723f259116a0f99f64d692af3a601368bd1fe7badda5d414b829c16ce",
+      "bytes": 15684,
+      "records": 102
+    },
+    {
+      "name": "停止.json",
+      "sha256": "9b58ac105d4e94ec219a0a4963983347cc026d1e7d603d670e58544af50733c9",
+      "bytes": 15652,
+      "records": 102
+    },
+    {
+      "name": "全回收.json",
+      "sha256": "aab806ac3c00e3f08c083a7f1e39e14d0b3dcb0e4f3c6fa76be2e74e61d30ec8",
+      "bytes": 15693,
+      "records": 102
+    },
+    {
+      "name": "冷水.json",
+      "sha256": "9c16cf8e7dda51ad543d709ac27e86b59c8410ae38c70bc292bf75fe3f3a6438",
+      "bytes": 15677,
+      "records": 102
+    },
+    {
+      "name": "加注扫气.json",
+      "sha256": "3ad406ec51e952c37af9089895480318b1a92a9328ad16d15754e7d15baeebcd",
+      "bytes": 15693,
+      "records": 102
+    },
+    {
+      "name": "加注流程.json",
+      "sha256": "dc3e908a8655e8915f1640c06bdefa59c3cfe2ca014808d5f5ac1dfcf8073747",
+      "bytes": 15691,
+      "records": 102
+    },
+    {
+      "name": "加注站回收.json",
+      "sha256": "51cdead355e7904c2dcf209ae6580de12ba7767988f65f3d53b991f40cb8d2f3",
+      "bytes": 15685,
+      "records": 102
+    },
+    {
+      "name": "废液回收.json",
+      "sha256": "947eee229bda8b0e3e288ad7561d2846f0b261c7e568fd9be29f4d5925081661",
+      "bytes": 15669,
+      "records": 102
+    },
+    {
+      "name": "废液排岸.json",
+      "sha256": "f2ca4a0146cf792700bb17f372df8f10d2c3eca3e2358926930a1d93e25dd26a",
+      "bytes": 15667,
+      "records": 102
+    },
+    {
+      "name": "惰化流程.json",
+      "sha256": "6b19d528e284e1f14d4b8329600a81d4cafeca9de2dea337834067283d65c60f",
+      "bytes": 15663,
+      "records": 102
+    },
+    {
+      "name": "排岸回收.json",
+      "sha256": "061f81a550dc0d2fa18de3f2ba3198d55c8b9545bd7ef81afc3756c80a3a539f",
+      "bytes": 15674,
+      "records": 102
+    },
+    {
+      "name": "整备间回收.json",
+      "sha256": "272b2fef17ecec04a272146073907372d5ec8a5c36cc438df35bb924a93602fe",
+      "bytes": 15716,
+      "records": 102
+    },
+    {
+      "name": "热水.json",
+      "sha256": "f30454816d999e94b32cee1214def73be2efdc3439169e137ef70a64f59ec8b2",
+      "bytes": 15677,
+      "records": 102
+    },
+    {
+      "name": "燃料舱回收.json",
+      "sha256": "0f4d57f751ca1faabfed440c0b4523a7f981a91a6351bcf3cd67d3aefadc18f5",
+      "bytes": 15717,
+      "records": 102
+    },
+    {
+      "name": "甲醇供应1.json",
+      "sha256": "4068791031fe1db18764814ecb19821c734bea8185c55e35d5f12f4bf0d7453d",
+      "bytes": 24609,
+      "records": 124
+    },
+    {
+      "name": "甲醇供应2.json",
+      "sha256": "c1e8300eeeb5494af3d281867148a2a445088d719070d2c63ba10606f8510b7d",
+      "bytes": 24637,
+      "records": 124
+    },
+    {
+      "name": "积液盘回收.json",
+      "sha256": "bcb96196411e2a78ebc3b0edf463b38d1c6742168ba89b50bb4a07e8e2de447a",
+      "bytes": 15685,
+      "records": 102
+    },
+    {
+      "name": "负载均衡.json",
+      "sha256": "ffb1f03f7347a427175318e9db6fb5174e1fba1d35cbb86b6c3dba821eb1aaa1",
+      "bytes": 15698,
+      "records": 102
+    }
+  ]
+}

@@ -1,0 +1,922 @@
+{
+  "Zeros": [
+    {
+      "Name": "V1608",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1001",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1206",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1001",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1102",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1102",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1442",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "P401",
+      "Doubles": {},
+      "Booleans": {
+        "IsPowerOn": true,
+        "HasContent": true
+      }
+    },
+    {
+      "Name": "H1241",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1412",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1406",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1412",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1203",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1203",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "P202",
+      "Doubles": {},
+      "Booleans": {
+        "IsPowerOn": true,
+        "HasContent": true
+      }
+    },
+    {
+      "Name": "H1503",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1421",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1503",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1232",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1202",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1421",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1403",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1403",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1202",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "C1701",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "A1701",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1208",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1701",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1601",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1601",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "Engine02",
+      "Doubles": {},
+      "Booleans": {
+        "IsStart": false,
+        "HasFuel": false,
+        "CanEnd": true
+      }
+    },
+    {
+      "Name": "V1205",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1606",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1003",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1003",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1210",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1301",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1432",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1301",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1231",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1301",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1231",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1201",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "T101",
+      "Doubles": {
+        "CurrentCapacity": 0,
+        "MaxCapacity": 100,
+        "Percentage": 0
+      },
+      "Booleans": {
+        "CanMethanolSupply": false,
+        "CanEnd": true
+      }
+    },
+    {
+      "Name": "C1201",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "P101",
+      "Doubles": {},
+      "Booleans": {
+        "IsPowerOn": false,
+        "HasContent": false
+      }
+    },
+    {
+      "Name": "M1201",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1402",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1402",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1201",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1201",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1411",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1423",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1411",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "Engine01",
+      "Doubles": {},
+      "Booleans": {
+        "IsStart": false,
+        "HasFuel": false,
+        "CanEnd": true
+      }
+    },
+    {
+      "Name": "P402",
+      "Doubles": {},
+      "Booleans": {
+        "IsPowerOn": false,
+        "HasContent": false
+      }
+    },
+    {
+      "Name": "H1710",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "C1702",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1605",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1702",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1002",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1604",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1002",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "P201",
+      "Doubles": {},
+      "Booleans": {
+        "IsPowerOn": true,
+        "HasContent": true
+      }
+    },
+    {
+      "Name": "V1604",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "C01",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1703",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1230",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1405",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1422",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1207",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1243",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1422",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1609",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1404",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1404",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1207",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1501",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1242",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1302",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1501",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1501",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1302",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1302",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "C1401",
+      "Doubles": {
+        "ValveDegree": 75
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1212",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1502",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1401",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1401",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1502",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1502",
+      "Doubles": {
+        "ValveDegree": 100
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "H1711",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1603",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "T102",
+      "Doubles": {
+        "CurrentCapacity": 0,
+        "MaxCapacity": 100,
+        "Percentage": 0
+      },
+      "Booleans": {
+        "CanMethanolSupply": false,
+        "CanEnd": true
+      }
+    },
+    {
+      "Name": "P102",
+      "Doubles": {},
+      "Booleans": {
+        "IsPowerOn": false,
+        "HasContent": false
+      }
+    },
+    {
+      "Name": "V1603",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1602",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1602",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "D1101",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "M1101",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1101",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    },
+    {
+      "Name": "V1214",
+      "Doubles": {
+        "ValveDegree": 0
+      },
+      "Booleans": {
+        "IsEnable": true
+      }
+    }
+  ]
+}

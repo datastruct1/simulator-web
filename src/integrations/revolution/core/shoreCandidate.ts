@@ -1,0 +1,3 @@
+/** Archived source edges, not an approved topology: no execution until hose positions and outlets are confirmed. */
+export const shoreCandidate=Object.freeze({status:'unconfirmed' as const,source:'D:/OXY/Simulator/src/Simulator.Desktop/Assets/完整模型_V0001.json',links:Object.freeze([['NitSource02','V1004'],['V1004','M1005'],['M1005','EV_30'],['EV_30','M1002'],['M1002','EV_14'],['EV_14','V1604'],['V1604','EV_12'],['M1005','EV_31'],['EV_31','M1001'],['M1001','EV_15'],['EV_15','V1603'],['V1603','EV_12']].map(x=>Object.freeze(x))),unknowns:Object.freeze(['Rg001/Rg002插入位置','出口功能与边界','反向边语义','端口内部流向'])})
+export function requireApprovedTopology(candidate:{status:string}):never {throw new Error(`真实工艺拓扑未获确认（${candidate.status}），禁止运行`)}

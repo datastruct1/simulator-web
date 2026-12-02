@@ -1,0 +1,101 @@
+/**
+ * 设备对 → 核心边 id 的唯一查找入口（审计、前端适配层、测试共用）。
+ *
+ * 输入只允许设备对证据（旧路由表 PipeCombineRule/VertexToVertexRule 得到的 from/to），
+ * 不根据设备名称或坐标猜测拓扑。一个设备对可能属于多条并行支路（共享干管），
+ * 此时返回多条命中，由调用方判断是否一致，不一致则不显示流动。
+ */
+import { inletTags, ventTags, type FlowId } from './bunkeringTopology'
+import { branches, branchSegmentPairs } from './auxiliaryBranches'
+
+export type FlowEdgeHit = Readonly<{
+  edgeId: string
+  forward: boolean
+  branchId?: string
+  /** 经三通/汇合点直通的近似对应（旧路由表不区分汇合点两侧边）。 */
+  approximate?: 'junction-passthrough'
+}>
+
+export type DevicePair = readonly [string, string]
+
+const BUNKERING_FLOWS: readonly FlowId[] = ['bunkering', 'bunkering-purge']
+
+export function isBunkeringFlow(processId: string): processId is FlowId {
+  return processId === 'bunkering' || processId === 'bunkering-purge'
+}
+
+function chainHits(pair: DevicePair, chain: readonly string[], edgeIdOf: (index: number) => string): FlowEdgeHit[] {
+  const [from, to] = pair
+  const hits: FlowEdgeHit[] = []
+  for (let index = 0; index < chain.length - 1; index += 1) {
+    if (chain[index] === from && chain[index + 1] === to) hits.push({ edgeId: edgeIdOf(index), forward: true })
+    else if (chain[index] === to && chain[index + 1] === from) hits.push({ edgeId: edgeIdOf(index), forward: false })
+  }
+  return hits
+}
+
+function bunkeringHits(pair: DevicePair, flowId: FlowId): FlowEdgeHit[] {
+  const [from, to] = pair
+  const hits: FlowEdgeHit[] = [
+    ...chainHits(pair, inletTags[flowId], index => `${flowId}.pipe.inlet.${index + 2}`),
+    ...chainHits(pair, ventTags, index => `${flowId}.pipe.vent.${index + 2}`),
+  ]
+  const inletLast = inletTags[flowId][inletTags[flowId].length - 1]
+  const ventLast = ventTags[ventTags.length - 1]
+  if ((inletLast === from && to === 'T101') || (inletLast === to && from === 'T101')) hits.push({ edgeId: `${flowId}.pipe.tank-in`, forward: inletLast === from })
+  if ((ventLast === from && to === 'GASBOUND') || (ventLast === to && from === 'GASBOUND')) hits.push({ edgeId: `${flowId}.pipe.gas-boundary`, forward: ventLast === from })
+  return hits
+}
+
+/** 岸载惰化：旧路由表把三通（SPLIT）当成直通，这里取“下游设备所在的那条边”，标记为近似。 */
+const SHORE_PAIRS: Readonly<Record<string, FlowEdgeHit>> = Object.freeze({
+  'V1004>M1005': { edgeId: 'shore.pipe.v1004-m1005', forward: true },
+  'M1005>M1001': { edgeId: 'shore.pipe.m1005-split', forward: true, approximate: 'junction-passthrough' },
+  'M1001>Rg001': { edgeId: 'shore.pipe.m1001-rg001', forward: true },
+  'Rg001>V1603': { edgeId: 'shore.pipe.rg001-v1603', forward: true },
+  'M1005>M1002': { edgeId: 'shore.pipe.m1005-split', forward: true, approximate: 'junction-passthrough' },
+  'M1002>Rg002': { edgeId: 'shore.pipe.m1002-rg002', forward: true },
+  'Rg002>V1604': { edgeId: 'shore.pipe.rg002-v1604', forward: true },
+})
+
+function shoreHits(pair: DevicePair): FlowEdgeHit[] {
+  const [from, to] = pair
+  const direct = SHORE_PAIRS[`${from}>${to}`]
+  if (direct) return [direct]
+  const reversed = SHORE_PAIRS[`${to}>${from}`]
+  if (reversed) return [{ ...reversed, forward: false }]
+  return []
+}
+
+function branchHits(pair: DevicePair, processId: string): FlowEdgeHit[] {
+  const hits: FlowEdgeHit[] = []
+  for (const branch of branches[processId] ?? []) {
+    for (const segment of branchSegmentPairs(branch)) {
+      if (segment.fromTag === undefined || segment.toTag === undefined) continue
+      const forward = segment.fromTag === pair[0] && segment.toTag === pair[1]
+      const reverse = segment.fromTag === pair[1] && segment.toTag === pair[0]
+      if (!forward && !reverse) continue
+      hits.push({ edgeId: segment.edgeId, forward, branchId: branch.id })
+    }
+  }
+  return hits
+}
+
+/** 返回一个设备对在某流程下的全部候选边；空数组 = 未映射。 */
+export function resolveFlowEdges(pair: DevicePair, processId: string): readonly FlowEdgeHit[] {
+  if (isBunkeringFlow(processId)) return bunkeringHits(pair, processId)
+  if (processId === 'shore-inerting') return shoreHits(pair)
+  return branchHits(pair, processId)
+}
+
+/** 便捷封装：只取第一条命中（用于审计计数）。 */
+export function resolveFlowEdge(pair: DevicePair, processId: string): FlowEdgeHit | undefined {
+  return resolveFlowEdges(pair, processId)[0]
+}
+
+/** 某流程是否有可运行的核心拓扑（支路链 / 加注链 / 岸载链）。 */
+export function hasCoreTopology(processId: string): boolean {
+  if (isBunkeringFlow(processId)) return true
+  if (processId === 'shore-inerting') return true
+  return (branches[processId] ?? []).length > 0
+}

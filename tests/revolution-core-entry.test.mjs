@@ -1,18 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createHash} from 'node:crypto'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import * as core from '../src/integrations/revolution/core/index.ts'
 
-test('Revolution public entry: all exports, artifact integrity and 11 flows', async () => {
+test('Revolution public entry: all exports, single local source and 11 flows', async () => {
  const loaded=await core.loadRevolutionCore()
  for(const key of Object.keys(loaded)) assert.equal(core[key],loaded[key],key)
  assert.equal(core.processes.length,11)
- const dir=new URL('../src/integrations/revolution/vendor/',import.meta.url)
- const manifest=JSON.parse(readFileSync(new URL('core-manifest.json',dir)))
- const bytes=readFileSync(new URL('revolution-core.mjs',dir))
- assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.sha256)
- assert.equal(bytes.length,manifest.sizeBytes)
+ const vendor=new URL('../src/integrations/revolution/vendor/',import.meta.url)
+ assert.equal(existsSync(vendor),false,'vendor build artifact must not exist; the core source is the only implementation')
+ assert.equal(existsSync(new URL('../src/integrations/revolution/core/embed.ts',import.meta.url)),true,'local core entry must be present')
+ const entry=readFileSync(new URL('../src/integrations/revolution/core/index.ts',import.meta.url),'utf8')
+ assert.ok(entry.includes("./embed"),'public entry must forward the local core source')
+ assert.ok(!entry.includes('vendor'),'public entry must not reference any vendor artifact')
 })
 
 test('Revolution public entry: start, devices, drive, tick, stop and replay', () => {
