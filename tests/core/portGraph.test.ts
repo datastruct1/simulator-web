@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 
 const fixtureBytes = readFileSync(new URL('../fixtures/port-binding.json', import.meta.url))
 const fixture = JSON.parse(fixtureBytes.toString('utf8'))
-import { buildPortTopology, resolvePortBinding, type PortBinding } from '../../src/integrations/revolution/core/portGraph'
+import { buildPortTopology, resolvePortBinding, type PortBinding } from '../../src/core/portGraph'
 
 const binding = (firstRoutes: PortBinding['devices'][number]['routes']): PortBinding => ({
   schemaVersion: 1, flowId: 'demo',

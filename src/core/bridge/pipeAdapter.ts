@@ -1,8 +1,8 @@
-import type { DerivedState, Runtime } from './core'
+import type { DerivedState, Runtime } from '../index'
 import type { PipeDrawing } from '../../components/scene/pipingGeometry'
 import type { PipeVisualState, MediumId } from '../../types/piping'
 import { pipeEdgeEvidence } from './evidence/pipe-edge-map'
-import { processes, resolveFlowEdges } from './core/index'
+import { processes, resolveFlowEdges } from '../index'
 
 interface PageEntry { readonly pair: readonly [string, string] }
 interface EvidenceMap { pages: Record<string, Record<string, PageEntry>> }

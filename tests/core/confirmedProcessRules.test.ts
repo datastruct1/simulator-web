@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {processBranches} from '../../src/integrations/revolution/core/auxiliaryBranches'
-import {processes} from '../../src/integrations/revolution/core/processes'
-import {routePreviews} from '../../src/integrations/revolution/core/routePreview'
-import {dispatch,initialRuntime} from '../../src/integrations/revolution/core/runtime'
+import {processBranches} from '../../src/core/auxiliaryBranches'
+import {processes} from '../../src/core/processes'
+import {routePreviews} from '../../src/core/routePreview'
+import {dispatch,initialRuntime} from '../../src/core/runtime'
 const ready=(xs:string[])=>Object.fromEntries(xs.map(x=>[x,true]))
 const aux=['V1102','M1201','V1203','V1201','D1201','V1206','V1207','C1201','P101']
 test('backup requires M1201 and C1201 open, and M1301/M1302 closed',()=>{

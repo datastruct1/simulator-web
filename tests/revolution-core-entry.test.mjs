@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
-import * as core from '../src/integrations/revolution/core/index.ts'
+import * as core from '../src/core/index.ts'
 
 test('Revolution public entry: all exports, single local source and 11 flows', async () => {
  const loaded=await core.loadRevolutionCore()
  for(const key of Object.keys(loaded)) assert.equal(core[key],loaded[key],key)
  assert.equal(core.processes.length,11)
- const vendor=new URL('../src/integrations/revolution/vendor/',import.meta.url)
- assert.equal(existsSync(vendor),false,'vendor build artifact must not exist; the core source is the only implementation')
- assert.equal(existsSync(new URL('../src/integrations/revolution/core/embed.ts',import.meta.url)),true,'local core entry must be present')
- const entry=readFileSync(new URL('../src/integrations/revolution/core/index.ts',import.meta.url),'utf8')
+ const legacy=new URL('../src/integrations/revolution/',import.meta.url)
+ assert.equal(existsSync(legacy),false,'legacy integration directory must not exist; the core source is the only implementation')
+ assert.equal(existsSync(new URL('../src/core/embed.ts',import.meta.url)),true,'local core entry must be present')
+ const entry=readFileSync(new URL('../src/core/index.ts',import.meta.url),'utf8')
  assert.ok(entry.includes("./embed"),'public entry must forward the local core source')
  assert.ok(!entry.includes('vendor'),'public entry must not reference any vendor artifact')
 })

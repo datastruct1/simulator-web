@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {processBranches} from '../../src/integrations/revolution/core/auxiliaryBranches'
-import {routePreviews} from '../../src/integrations/revolution/core/routePreview'
-import {dispatch,initialRuntime,replay} from '../../src/integrations/revolution/core/runtime'
+import {processBranches} from '../../src/core/auxiliaryBranches'
+import {routePreviews} from '../../src/core/routePreview'
+import {dispatch,initialRuntime,replay} from '../../src/core/runtime'
 const shared=['V1102','M1201','V1203','V1206','V1207','V1231','M1301','V1232','M1302']
 for(const pump of ['P101','P102'] as const)test(`${pump} delivers separately gated candidate paths to both engines, without numerical flow`,()=>{
  let state=dispatch(initialRuntime(),{type:'start',processId:'supply-main',statePolicy:'reset'});const trunk=pump==='P101'?['V1201','D1201']:['V1202','D1202'];for(const id of [...shared,...trunk,pump])state=dispatch(state,{type:'device',businessId:id,active:true,origin:'manual'});state=dispatch(state,{type:'pressure',active:true});

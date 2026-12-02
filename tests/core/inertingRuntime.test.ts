@@ -1,7 +1,7 @@
-import {dispatch,initialRuntime} from '../../src/integrations/revolution/core/runtime'
+import {dispatch,initialRuntime} from '../../src/core/runtime'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialInertingReadings,tickInertingReadings} from '../../src/integrations/revolution/core/inertingRuntime'
+import {initialInertingReadings,tickInertingReadings} from '../../src/core/inertingRuntime'
 test('both standalone inerting workflows evolve all confirmed product probes; unrelated workflows hold',()=>{for(const flow of ['ship-inerting','shore-inerting']){let r=initialInertingReadings();r=tickInertingReadings(r,flow,1);for(const id of ['Do201','Do202','Do203'] as const)assert.ok(r[id].valuePercentVv<21.5&&r[id].valuePercentVv>3)}const initial=initialInertingReadings();assert.deepEqual(tickInertingReadings(initial,'bunkering',60),initial)})
 test('only explicit completion caps product probes; no completion inferred from concentration',()=>{let r=initialInertingReadings();for(let i=0;i<100;i++)r=tickInertingReadings(r,'shore-inerting',1);assert.ok(r.Do201.valuePercentVv>3);r=tickInertingReadings(r,'shore-inerting',1,.03,true);assert.equal(r.Do201.valuePercentVv,3);assert.equal(r.Do203.valuePercentVv,3)})
 test('runtime oxygen only moves when the selected inerting path has source and required valves',()=>{let s=dispatch(initialRuntime(),{type:'start',processId:'shore-inerting',statePolicy:'reset'});s=dispatch(s,{type:'pressure',active:true});s=dispatch(s,{type:'tick',deltaSeconds:10});assert.equal(s.sensors.Do201.valuePercentVv,21.5);for(const id of ['V1004','M1005','M1001','Rg001','V1603'])s=dispatch(s,{type:'device',businessId:id,active:true,origin:'manual'});s=dispatch(s,{type:'tick',deltaSeconds:10});assert.ok(s.sensors.Do202.valuePercentVv<21.5)})

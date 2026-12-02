@@ -1,11 +1,11 @@
-import { createAlarmProjection } from '../integrations/revolution/alarmProjection'
+import { createAlarmProjection } from '../core/bridge/alarmProjection'
 import { computed, reactive, watch } from 'vue'
 import { initialDevices, pageAliases, pages, presets, workflows } from '../data/catalog'
 import { sensorDefinitions } from '../data/tools'
 import type { Alarm, DeviceChanges, DeviceState, ModalState, OperationLog } from '../types/simulator'
 import { createDevice, inferDeviceKind, isDeviceId, validateSnapshot } from './deviceMetadata'
-import { revolutionSession, writeCoreDevice } from '../integrations/revolution/session'
-import { processes as coreProcesses } from '../integrations/revolution/core/index'
+import { revolutionSession, writeCoreDevice } from '../core/bridge/session'
+import { processes as coreProcesses } from '../core/index'
 
 const STORAGE = 'simulator_web.settings.v1'
 const defaultSettings = {

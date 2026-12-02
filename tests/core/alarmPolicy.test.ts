@@ -4,7 +4,7 @@ import {
   LIT101_RANGE_MM, LIT101_HIGH_ALARM_MM, LIT101_HIGH_HIGH_ALARM_MM, ALARM_PENALTY, ALARM_PENALTY_PROVISIONAL,
   lit101AlarmLevel, alarmHandlingConfig, createAlarmTracker, feedAlarm, settleAlarm,
   ALARM_TRIGGERS_AUTOMATIC_INTERLOCK, ALARM_AFFECTS_COMPLETION,
-} from '../../src/integrations/revolution/core/assessment/alarmPolicy'
+} from '../../src/core/assessment/alarmPolicy'
 
 const frame = (changes: Record<string, number>, origin: 'manual' | 'demo' | 'preset' | 'init' = 'manual') => ({ origin, changes })
 const close = (id: string) => ({ [id]: 0 })

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import UiIcon from '../common/UiIcon.vue'
 import { useSimulator } from '../../state/simulator'
-import { revolutionSession } from '../../integrations/revolution/session'
+import { revolutionSession } from '../../core/bridge/session'
 
 const { state, currentFlow, stopFlow } = useSimulator()
 const collapsed = ref(false)

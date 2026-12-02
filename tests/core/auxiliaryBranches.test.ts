@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {processBranches,branchEquipment} from '../../src/integrations/revolution/core/auxiliaryBranches'
-import {dispatch,initialRuntime,replay} from '../../src/integrations/revolution/core/runtime'
+import {processBranches,branchEquipment} from '../../src/core/auxiliaryBranches'
+import {dispatch,initialRuntime,replay} from '../../src/core/runtime'
 for(const id of ['heating','cooling','recovery-waste','shore-discharge'] as const)test(`${id} running flow, stop fill policy, closed-gate truncation, replay`,()=>{
  let s=dispatch(initialRuntime(),{type:'start',processId:id,statePolicy:'reset'});for(const tag of branchEquipment(id))s=dispatch(s,{type:'device',businessId:tag,active:true,origin:'manual'});s=dispatch(s,{type:'pressure',active:true});
  const run=processBranches(id,s.devices,s.pressure,{running:true});assert.ok(run.length&&run.every(b=>b.flowing&&b.segments&&Object.values(b.segments).every(p=>p.media[0]===b.medium)));

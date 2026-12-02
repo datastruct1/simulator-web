@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ALARM_RULES, ALARM_RULESET_VERSION, DEFAULT_LIT101_CAPACITY_MM, WPF_AUTO_ACTIONS, WPF_SENSORS, alarmRuleset, buildAlarmRules } from '../../src/integrations/revolution/core/alarms/definitions'
-import { evaluateAlarms } from '../../src/integrations/revolution/core/alarms/evaluator'
-import { acknowledgeAlarm, alarmsOf, createAlarmSession, feedAlarms, replayAlarmEvents, replayAlarmInputs } from '../../src/integrations/revolution/core/alarms/session'
+import { ALARM_RULES, ALARM_RULESET_VERSION, DEFAULT_LIT101_CAPACITY_MM, WPF_AUTO_ACTIONS, WPF_SENSORS, alarmRuleset, buildAlarmRules } from '../../src/core/alarms/definitions'
+import { evaluateAlarms } from '../../src/core/alarms/evaluator'
+import { acknowledgeAlarm, alarmsOf, createAlarmSession, feedAlarms, replayAlarmEvents, replayAlarmInputs } from '../../src/core/alarms/session'
 
 const lit = (at: number, litres: number) => ({ at, sensors: { Lit101: litres } })
 const rule = (rules: ReturnType<typeof buildAlarmRules>, id: string) => rules.find(item => item.id === id)!

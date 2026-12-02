@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createTrend,advanceTrend,replayTrend,type TrendSpec} from '../../src/integrations/revolution/core/qualitativeTrends'
+import {createTrend,advanceTrend,replayTrend,type TrendSpec} from '../../src/core/qualitativeTrends'
 const tank:TrendSpec={id:'T101.level',kind:'tank-level',unit:'mm',initial:10,minimum:0,maximum:100,ratePerSecond:2,source:'user-supplied'}
 test('unconfigured tank and temperature do not invent a change',()=>{for(const spec of [{...tank,ratePerSecond:0,source:'unconfigured' as const},{id:'Tit42',kind:'temperature' as const,unit:'celsius' as const,initial:20,minimum:-20,maximum:100,ratePerSecond:0,source:'unconfigured' as const}])assert.equal(advanceTrend(createTrend(spec),{type:'advance',seconds:50,transportEnabled:true}).value,spec.initial)})
 test('configured trends are deterministic, gate on flow and clamp only to explicitly supplied bounds',()=>{const inputs=[{type:'advance' as const,seconds:10,transportEnabled:true},{type:'advance' as const,seconds:9,transportEnabled:false},{type:'advance' as const,seconds:100,transportEnabled:true}];const result=replayTrend(tank,inputs);assert.equal(result.value,100);assert.equal(result.elapsedActiveSeconds,110);assert.deepEqual(replayTrend(tank,inputs),result);assert.equal(advanceTrend(result,{type:'reset'}).value,10)})

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyCondition, conditionForProcess, getOperatingCondition, importOperatingCondition, inertingComplete, inertingCompletion, listOperatingConditions, RECOVERY_TOPOLOGY_EVIDENCE } from '../../src/integrations/revolution/core/operatingConditions'
-import { equipmentIds, dispatch, initialRuntime, replay } from '../../src/integrations/revolution/core/runtime'
+import { applyCondition, conditionForProcess, getOperatingCondition, importOperatingCondition, inertingComplete, inertingCompletion, listOperatingConditions, RECOVERY_TOPOLOGY_EVIDENCE } from '../../src/core/operatingConditions'
+import { equipmentIds, dispatch, initialRuntime, replay } from '../../src/core/runtime'
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 
@@ -44,10 +44,10 @@ test('inerting completion is strict and labels Do101 reference separately',()=>{
  assert.equal(inertingComplete('shore-inerting',{}).completed,false)
 })
 
-test('supply presets are two separate branches, not ordered stages',async()=>{const {methanolSupplyBranches}=await import('../../src/integrations/revolution/core/operatingConditions');assert.deepEqual(methanolSupplyBranches().map(x=>x.pump),['P101','P102'])})
+test('supply presets are two separate branches, not ordered stages',async()=>{const {methanolSupplyBranches}=await import('../../src/core/operatingConditions');assert.deepEqual(methanolSupplyBranches().map(x=>x.pump),['P101','P102'])})
 
 test('recovery-waste uses the WPF liquid-waste state with both pumps checked, full recovery stays separate',async()=>{
- const {BUILTIN_CONDITIONS}=await import('../../src/integrations/revolution/core/builtinConditions')
+ const {BUILTIN_CONDITIONS}=await import('../../src/core/builtinConditions')
  const waste=BUILTIN_CONDITIONS.find(c=>c.id==='废液回收')!;const full=BUILTIN_CONDITIONS.find(c=>c.id==='全回收')!
  assert.equal(conditionForProcess('recovery-waste')?.id,'废液回收')
  const parsed=importOperatingCondition(waste.data,{name:waste.name,role:'process',file:waste.sourceName,sha256:waste.sha256,equipmentIds})
@@ -58,6 +58,6 @@ test('recovery-waste uses the WPF liquid-waste state with both pumps checked, fu
 })
 
 test('canonical standby preserves original load-balance source identity',async()=>{
- const {BUILTIN_CONDITIONS}=await import('../../src/integrations/revolution/core/builtinConditions');const standby=BUILTIN_CONDITIONS.find(c=>c.id==='备机.json')!
+ const {BUILTIN_CONDITIONS}=await import('../../src/core/builtinConditions');const standby=BUILTIN_CONDITIONS.find(c=>c.id==='备机.json')!
  assert.equal(standby.processId,'supply-aux');assert.equal(standby.sourceName,'负载均衡.json');assert.equal(standby.legacyMapping.source,'load-balance/负载均衡.json')
 })

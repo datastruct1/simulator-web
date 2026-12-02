@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { publishFlowEdges, publishSceneEdges } from '../../src/integrations/revolution/core/publish'
+import { publishFlowEdges, publishSceneEdges } from '../../src/core/publish'
 
 const draft = (pipeId: string, from: [string, 'left'], to: [string, 'left']) => ({ pipeId, from: { businessId: from[0], port: from[1] }, to: { businessId: to[0], port: to[1] } })
 

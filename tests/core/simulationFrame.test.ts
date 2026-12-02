@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {dispatch,initialRuntime} from '../../src/integrations/revolution/core/runtime'
-import {projectRuntime,segmentStatus} from '../../src/integrations/revolution/core/simulationFrame'
-import {replay} from '../../src/integrations/revolution/core/runtime'
+import {dispatch,initialRuntime} from '../../src/core/runtime'
+import {projectRuntime,segmentStatus} from '../../src/core/simulationFrame'
+import {replay} from '../../src/core/runtime'
 test('event replay reproduces shore topology and procedural phase projection',()=>{let s=dispatch(initialRuntime(),{type:'start',processId:'shore-inerting',statePolicy:'reset'});for(const [id,on]of [['V1004',true],['M1005',true],['M1001',true],['Rg001',true],['V1603',true]] as const)s=dispatch(s,{type:'device',businessId:id,active:on,origin:'manual'});s=dispatch(s,{type:'pressure',active:true});const frame=projectRuntime(s,undefined,1);const again=projectRuntime(replay(s.events),undefined,1);assert.deepEqual(frame.edges,again.edges);assert.equal(frame.procedure!.stages[1]!.ready,true);assert.equal(segmentStatus(frame,'shore.pipe.v1603-boundary'),'flowing');assert.equal(frame.procedure!.complete,false)})
 test('inventory, pressure and valve commands replay to identical purge two-sided projection',()=>{let s=dispatch(initialRuntime(),{type:'start',processId:'bunkering-purge',statePolicy:'reset'});for(const id of ['V1701','C1701','V1702','H1710','H1242','H1243','V1609','D1604','M1602','V1602','M1102','M1101','V1601','M1601','Rg001','M1001','M1006','V1001'])s=dispatch(s,{type:'device',businessId:id,active:true,origin:'manual'});s=dispatch(s,{type:'pressure',active:true});let frame=projectRuntime(s);assert.equal(segmentStatus(frame,'bunkering-purge.pipe.gas-boundary'),'blocked');s=dispatch(s,{type:'inventory',businessId:'T101',present:true});frame=projectRuntime(s);assert.equal(segmentStatus(frame,'bunkering-purge.pipe.gas-boundary'),'flowing');assert.deepEqual(frame.edges,projectRuntime(replay(s.events)).edges);assert.deepEqual(frame.inventory,replay(s.events).inventory)})

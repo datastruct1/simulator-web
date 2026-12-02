@@ -1,6 +1,6 @@
 import {shallowReactive} from 'vue'
-import * as core from './core/index'
-import type {Runtime,Command,DerivedState} from './core/index'
+import * as core from '../index'
+import type {Runtime,Command,DerivedState} from '../index'
 export class RevolutionSessionAdapter {
 
  private readonly api = core

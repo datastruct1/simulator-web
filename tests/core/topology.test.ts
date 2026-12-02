@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {resolveTopology,validateTopology,type Topology} from '../../src/integrations/revolution/core/topology'
+import {resolveTopology,validateTopology,type Topology} from '../../src/core/topology'
 const n=(id:string,kind:'valve'|'pump'|'hose')=>({id,kind,businessId:id,ports:['in','out'],routes:[{from:'in',to:'out'}]})
 const edge=(id:string,a:string,ap:string,b:string,bp:string,medium='A')=>({id,from:{node:a,port:ap},to:{node:b,port:bp},medium})
 const t:Topology={schemaVersion:1,nodes:[{id:'src',kind:'source',ports:['out'],medium:'A'},n('pump','pump'),n('valve','valve'),n('hose','hose'),{id:'sink',kind:'sink',ports:['in']}],edges:[edge('a','src','out','pump','in'),edge('b','pump','out','valve','in'),edge('c','valve','out','hose','in'),edge('d','hose','out','sink','in')]}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {processBranches} from '../../src/integrations/revolution/core/auxiliaryBranches'
+import {processBranches} from '../../src/core/auxiliaryBranches'
 const setup=(tags:string[])=>Object.fromEntries(tags.map(x=>[x,true]))
 test('primary heating requires every H1403-H1406; partial pair never flows',()=>{const primary=setup(['V1401','V1402','V1403','P401']);const shared={...primary,P402:true};const partial={...shared,H1403:true,H1405:true};assert.equal(processBranches('heating',partial,true)[0]!.flowing,false);const full={...partial,H1404:true,H1406:true};assert.equal(processBranches('heating',full,true)[0]!.flowing,true);assert.ok(processBranches('heating',{...full,P401:false},true).every(x=>!x.flowing))})
 test('cooling requires H1401/H1402 and complete primary loop separately',()=>{const base=setup(['V1401','V1402','V1403','P401','P402','H1401']);assert.equal(processBranches('cooling',base,true)[0]!.flowing,false);assert.equal(processBranches('cooling',{...base,H1402:true},true)[0]!.flowing,true)})

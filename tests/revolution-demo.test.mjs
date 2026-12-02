@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {useSimulator} from '../src/state/simulator.ts'
-import {revolutionSession as core} from '../src/integrations/revolution/session.ts'
-import {processes} from '../src/integrations/revolution/core/index.ts'
+import {revolutionSession as core} from '../src/core/bridge/session.ts'
+import {processes} from '../src/core/index.ts'
 const sim=useSimulator()
 test('demo uses only core step IDs, pauses after manual input, and confirms reset on switch',()=>{
  sim.login('teacher'); sim.reset(); assert.equal(sim.startFlow('ship-inerting'),true)

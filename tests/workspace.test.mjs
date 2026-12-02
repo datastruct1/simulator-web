@@ -192,7 +192,7 @@ test('试卷导入不会因相同题干去重而丢失被引用的新题目编�
 })
 
 
-const { revolutionSession } = await import('../src/integrations/revolution/session.ts')
+const { revolutionSession } = await import('../src/core/bridge/session.ts')
 
 test('unsupported custom assessment remains unassessed and creates no score', () => {
   const scene = localScene('sequence')

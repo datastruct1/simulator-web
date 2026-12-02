@@ -1,4 +1,4 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialSensors,advanceSensors} from '../../src/integrations/revolution/core/simulationData'
+import {initialSensors,advanceSensors} from '../../src/core/simulationData'
 test('sensor association is path-specific: shore gas branch moves Do202; liquid branch and purge leave Do203 unmapped',()=>{const initial=initialSensors();const shared={V1004:true,M1005:true};const liquid={...shared,M1002:true,Rg002:true,V1604:true};const gas={...shared,M1001:true,Rg001:true,V1603:true};const liquidTick=advanceSensors(initial,'shore-inerting',liquid,{},true,10);const gasTick=advanceSensors(initial,'shore-inerting',gas,{},true,10);assert.equal(liquidTick.Do202.valuePercentVv,21.5);assert.ok(gasTick.Do202.valuePercentVv<21.5);assert.equal(gasTick.Do203.valuePercentVv,21.5);const purge=advanceSensors(initial,'bunkering-purge',{V1701:true,D1604:true,M1101:true}, {T101:true},true,10);assert.equal(purge.Do203.valuePercentVv,21.5)})

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {initialOxygen,nextOxygen} from '../../src/integrations/revolution/core/oxygen'
+import {initialOxygen,nextOxygen} from '../../src/core/oxygen'
 test('ambient, gradual monotonic approach, then explicit completion plateau',()=>{for(const id of ['Do201','Do202','Do203'] as const){let r=initialOxygen(id);assert.equal(r.valuePercentVv,21.5);for(let i=0;i<100;i++){const n=nextOxygen(r,true,false,1,.03);assert.ok(n.valuePercentVv<r.valuePercentVv && n.valuePercentVv>3);r=n}assert.equal(nextOxygen(r,false,true,0).valuePercentVv,3);assert.equal(nextOxygen({...r,valuePercentVv:3},false,true,4).valuePercentVv,3)}})
 test('time subdivisions agree within numeric precision',()=>{const start=initialOxygen('Do202');let split=start;for(let i=0;i<100;i++)split=nextOxygen(split,true,false,.1,.03);const once=nextOxygen(start,true,false,10,.03);assert.ok(Math.abs(split.valuePercentVv-once.valuePercentVv)<1e-12)})
 test('freeze overrides completion and no implicit completion',()=>{const r=initialOxygen('Do201');assert.equal(nextOxygen({...r,updateCutOff:true},true,true,10).valuePercentVv,21.5);assert.equal(nextOxygen(r,false,false,10).valuePercentVv,21.5);assert.equal(nextOxygen(r,true,false,0).valuePercentVv,21.5);assert.throws(()=>nextOxygen({...r,valuePercentVv:101},true,false,1));assert.throws(()=>nextOxygen(r,true,false,-1));assert.throws(()=>nextOxygen(r,true,false,1,-1))})

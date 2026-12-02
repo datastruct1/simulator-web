@@ -1,4 +1,4 @@
-import { ALARM_RULES, acknowledgeAlarm, alarmsOf, createAlarmSession, feedAlarms, type Runtime } from './core/index'
+import { ALARM_RULES, acknowledgeAlarm, alarmsOf, createAlarmSession, feedAlarms, type Runtime } from '../index'
 import type { Alarm } from '../../types/simulator'
 
 export function createAlarmProjection() {

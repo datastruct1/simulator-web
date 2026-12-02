@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assessmentDefinitions, assessmentByFlow, validateAssessmentDefinition, FLOW_WITHOUT_WPF_PLAYBOOK, assessmentDeviceCategories } from '../../src/integrations/revolution/core/assessment/contract'
-import { createRun, feed, collect, replayRun, evaluateRule } from '../../src/integrations/revolution/core/assessment/executor'
-import { wpfPlaybooks, wpfProblems } from '../../src/integrations/revolution/core/assessment/wpfPlaybooks.generated'
+import { assessmentDefinitions, assessmentByFlow, validateAssessmentDefinition, FLOW_WITHOUT_WPF_PLAYBOOK, assessmentDeviceCategories } from '../../src/core/assessment/contract'
+import { createRun, feed, collect, replayRun, evaluateRule } from '../../src/core/assessment/executor'
+import { wpfPlaybooks, wpfProblems } from '../../src/core/assessment/wpfPlaybooks.generated'
 
 const def = (flow: string) => {
   const found = assessmentByFlow(flow)

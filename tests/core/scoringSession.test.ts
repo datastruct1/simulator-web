@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createScoringSession, applyEvent, applySensors, settleSession } from '../../src/integrations/revolution/core/assessment/session'
-import { alarmHandlingConfig } from '../../src/integrations/revolution/core/assessment/alarmPolicy'
-import { assessmentByFlow } from '../../src/integrations/revolution/core/assessment/contract'
-import { dispatch, initialRuntime } from '../../src/integrations/revolution/core/runtime'
+import { createScoringSession, applyEvent, applySensors, settleSession } from '../../src/core/assessment/session'
+import { alarmHandlingConfig } from '../../src/core/assessment/alarmPolicy'
+import { assessmentByFlow } from '../../src/core/assessment/contract'
+import { dispatch, initialRuntime } from '../../src/core/runtime'
 
 const HOSES = ['Rg001', 'Rg002', 'Rg003']
 const VALVES = ['V1004', 'M1005', 'M1001', 'M1002', 'V1603', 'V1604']

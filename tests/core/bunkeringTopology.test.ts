@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {resolveBunkering,inletTags,ventTags,inletEnd,ventEnd} from '../../src/integrations/revolution/core/bunkeringTopology'
+import {resolveBunkering,inletTags,ventTags,inletEnd,ventEnd} from '../../src/core/bunkeringTopology'
 for(const id of ['bunkering','bunkering-purge'] as const)test(`${id}: separate live inlet and vent, tank state is necessary but insufficient`,()=>{
  const d=Object.fromEntries([...inletTags[id],...ventTags].map(x=>[x,true]));const pick=(devices=d,inventory={},pressure=true,running=true)=>resolveBunkering(id,devices,inventory,pressure,running);
  assert.equal(pick()[inletEnd(id)]!.flowing,true);assert.equal(pick()[ventEnd(id)]!.flowing,false)

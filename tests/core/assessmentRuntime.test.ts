@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { assessmentByFlow } from '../../src/integrations/revolution/core/assessment/contract'
-import { createRun, feed, replayRun, collect } from '../../src/integrations/revolution/core/assessment/executor'
-import { frameFromRuntime, manualFramesFromEvents } from '../../src/integrations/revolution/core/assessment/fromRuntime'
-import { dispatch, initialRuntime, replay } from '../../src/integrations/revolution/core/runtime'
+import { assessmentByFlow } from '../../src/core/assessment/contract'
+import { createRun, feed, replayRun, collect } from '../../src/core/assessment/executor'
+import { frameFromRuntime, manualFramesFromEvents } from '../../src/core/assessment/fromRuntime'
+import { dispatch, initialRuntime, replay } from '../../src/core/runtime'
 
 const shore = () => {
   const def = assessmentByFlow('shore-inerting')

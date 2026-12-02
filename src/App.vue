@@ -17,7 +17,7 @@ import { useInternalTest } from './state/internalTest'
 import { useWorkspace } from './state/workspace'
 import IlabConnection from './components/layout/IlabConnection.vue'
 import type { SceneNode } from './types/scene'
-import { revolutionSession } from './integrations/revolution/session'
+import { revolutionSession } from './core/bridge/session'
 
 // Explicit imports let typecheck/build catch missing pages instead of failing on click.
 const WpfScene = defineAsyncComponent(() => import('./components/scene/WpfScene.vue'))

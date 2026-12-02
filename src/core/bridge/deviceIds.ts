@@ -1,4 +1,4 @@
-import { equipment } from './core/index'
+import { equipment } from '../index'
 
 // Exact published business IDs; the reducer still owns per-flow command authorization.
 const ids = new Set(equipment.map(item => item.businessId))

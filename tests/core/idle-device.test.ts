@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dispatch, initialRuntime, replay, deriveRuntime } from '../../src/integrations/revolution/core/embed'
+import { dispatch, initialRuntime, replay, deriveRuntime } from '../../src/core/embed'
 
 test('idle device actions are replayable without starting a process or driving edges', () => {
   const initial = initialRuntime()

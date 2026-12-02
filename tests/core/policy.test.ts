@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { canLaunchWorkflow,evaluateAssessment } from '../../src/integrations/revolution/core/policy'
+import { canLaunchWorkflow,evaluateAssessment } from '../../src/core/policy'
 const processes=[{id:'shore-inerting'},{id:'bunkering',requiresPrevious:['shore-inerting']}]
 test('individual workflows launch independently regardless of prior completion',()=>{assert.equal(canLaunchWorkflow(processes,'bunkering'),true);assert.equal(canLaunchWorkflow(processes,'shore-inerting'),true);assert.equal(canLaunchWorkflow(processes,'unknown'),false)})
 test('assessment sequencing is an explicit separate policy, not inferred from workflow metadata',()=>{const none={requiredCompleted:[],orderedSequences:[]};assert.equal(evaluateAssessment([],none).passed,true);const required={requiredCompleted:['shore-inerting','bunkering'],orderedSequences:[['shore-inerting','bunkering']]};assert.equal(evaluateAssessment(['bunkering','shore-inerting'],required).passed,false);assert.deepEqual(evaluateAssessment(['shore-inerting','bunkering'],required).orderViolations,[])})

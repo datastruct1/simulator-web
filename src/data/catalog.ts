@@ -1,6 +1,6 @@
 import imported from './workflows.generated.json'
 import type { Workflow } from '../types/simulator'
-import { processes as coreProcesses, equipment as coreEquipment } from '../integrations/revolution/core/index'
+import { processes as coreProcesses, equipment as coreEquipment } from '../core/index'
 
 export const pages = [
   { id: 'overview', title: '系统总览', short: '系统总览', icon: 'LayoutDashboard', source: 'IndexView.xaml' },

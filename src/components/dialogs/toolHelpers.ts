@@ -1,5 +1,5 @@
-import { revolutionSession } from '../../integrations/revolution/session'
-import { coreSwitch } from '../../integrations/revolution/viewModel'
+import { revolutionSession } from '../../core/bridge/session'
+import { coreSwitch } from '../../core/bridge/viewModel'
 import { sensorDefinitions, valveDefinitions, deviceKindLabels, type SensorDefinition } from '../../data/tools'
 import { useSimulator } from '../../state/simulator'
 import type { DeviceState } from '../../types/simulator'

@@ -1,5 +1,5 @@
 import type { OperationSession, TheorySession, ScoreDetail, WorkspaceScore, WorkspaceQuestion } from '../../../data/workspace'
-import { applySensors, createScoringSession, settleSession, type AssessmentDefinition } from '../../../integrations/revolution/core/index'
+import { applySensors, createScoringSession, settleSession, type AssessmentDefinition } from '../../../core/index'
 import { answerLetters, correctIds, newId, round } from './domain'
 
 // Encode the selected option set as a scalar. Revolution compares and scores it.

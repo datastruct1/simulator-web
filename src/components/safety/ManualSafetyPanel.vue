@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useSimulator } from '../../state/simulator'
-import { processes } from '../../integrations/revolution/core/index'
+import { processes } from '../../core/index'
 import UiIcon from '../common/UiIcon.vue'
 
 const { state, isFreeManual, navigate, manualFlow, setManualFlow } = useSimulator()

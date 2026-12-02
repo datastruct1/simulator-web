@@ -1,4 +1,4 @@
-import type { Runtime, DerivedState } from './core'
+import type { Runtime, DerivedState } from '../index'
 import type { SceneDevice } from '../../types/scene'
 import { isRevolutionDeviceId } from './deviceIds'
 

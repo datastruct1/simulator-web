@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { pipeEdgeEvidence as map } from '../src/integrations/revolution/evidence/pipe-edge-map.ts'
+import { pipeEdgeEvidence as map } from '../src/core/bridge/evidence/pipe-edge-map.ts'
 import { buildPipingGeometry } from '../src/components/scene/pipingGeometry.ts'
 import { getScene } from '../src/components/scene/scenes.ts'
-import { loadRevolutionCore } from '../src/integrations/revolution/core/index.ts'
-import { corePipeStates, mappingCounts } from '../src/integrations/revolution/pipeAdapter.ts'
+import { loadRevolutionCore } from '../src/core/index.ts'
+import { corePipeStates, mappingCounts } from '../src/core/bridge/pipeAdapter.ts'
 
 test('M1-c maps evidence-backed pipes only and keeps unmapped pipe empty',async()=>{
  const core=await loadRevolutionCore();

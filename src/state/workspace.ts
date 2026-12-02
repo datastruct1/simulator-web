@@ -1,5 +1,5 @@
-import { createScoringSession, applyEvent, applySensors, assessmentByFlow, settleSession, type ScoringSession, type Runtime } from '../integrations/revolution/core/index'
-import { revolutionSession } from '../integrations/revolution/session'
+import { createScoringSession, applyEvent, applySensors, assessmentByFlow, settleSession, type ScoringSession, type Runtime } from '../core/index'
+import { revolutionSession } from '../core/bridge/session'
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { workflows } from '../data/catalog'
 import { builtinMaterials, createSeedQuestions, WORKSPACE_SCHEMA } from '../data/workspace'

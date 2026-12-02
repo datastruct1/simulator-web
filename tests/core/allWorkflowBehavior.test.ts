@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {resolveShore} from '../../src/integrations/revolution/core/shoreProcess'
-import {deriveRuntime} from '../../src/integrations/revolution/core/derivedRuntime'
-import {dispatch,initialRuntime,replay} from '../../src/integrations/revolution/core/runtime'
-import {resolveBunkering,inletTags,ventTags,inletEnd,ventEnd} from '../../src/integrations/revolution/core/bunkeringTopology'
-import {processBranches,branchEquipment} from '../../src/integrations/revolution/core/auxiliaryBranches'
+import {resolveShore} from '../../src/core/shoreProcess'
+import {deriveRuntime} from '../../src/core/derivedRuntime'
+import {dispatch,initialRuntime,replay} from '../../src/core/runtime'
+import {resolveBunkering,inletTags,ventTags,inletEnd,ventEnd} from '../../src/core/bunkeringTopology'
+import {processBranches,branchEquipment} from '../../src/core/auxiliaryBranches'
 const fixtures=[
  {id:'ship-inerting',tags:['V1701','V1702','C1701','H1710','H1242','H1243','V1609','D1604','M1602','V1602','M1102']},
  {id:'shore-inerting',tags:['V1004','M1005','V1603','V1604','M1001','Rg001','M1002','Rg002']},
