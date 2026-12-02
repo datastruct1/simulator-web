@@ -35,12 +35,6 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
     <g class="pipe-empty-bores">
       <path v-for="row in rows" :key="row.shape.id" :d="row.path" :stroke-width="row.doubleWall ? Math.max(1, row.shape.diameter * .5) : Math.max(0.7, row.shape.diameter - 0.6)" :class="{ 'pipe-rubber-bore': row.shape.soft }" />
     </g>
-    <g class="pipe-interactions">
-      <template v-for="row in rows.filter(item => !item.doubleWall)" :key="`interaction-${row.shape.id}`">
-        <path class="pipe-hit-target" :d="row.path" :stroke-width="Math.max(12, row.shape.diameter + 8)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id" @mouseenter="emit('pipeHover', $event, row.shape.node)" @mousemove="emit('pipeHover', $event, row.shape.node)" @mouseleave="emit('pipeLeave')" />
-        <path class="pipe-highlight" :d="row.path" :stroke-width="row.shape.diameter + 5" />
-      </template>
-    </g>
     <g class="pipe-fills">
       <path v-for="row in rows.filter(item => item.medium && item.state?.filled)" :key="row.shape.id" :d="row.path" :stroke="row.medium!.color" :stroke-width="row.doubleWall ? Math.max(1, row.shape.diameter * .5) : Math.max(0.7, row.shape.diameter - 0.6)" :data-pipe-fill="row.shape.id" :data-pipe-id="row.state!.pipeId" :data-medium="row.state!.medium" :data-source="row.state!.sourceId" />
     </g>
@@ -63,6 +57,12 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
       </g>
       <circle :cx="row.disconnectedEnd.x" :cy="row.disconnectedEnd.y" :r="row.shape.diameter * .28" fill="#e87535" v-if="!row.connected" />
     </g>
+    <g class="pipe-interactions">
+      <template v-for="row in rows.filter(item => !item.doubleWall)" :key="`interaction-${row.shape.id}`">
+        <path class="pipe-hit-target" :d="row.path" :stroke-width="row.shape.diameter + (row.shape.soft ? 30 : 22)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id" @mouseenter="emit('pipeHover', $event, row.shape.node)" @mousemove="emit('pipeHover', $event, row.shape.node)" @mouseleave="emit('pipeLeave')" />
+        <path class="pipe-highlight" :d="row.path" :stroke-width="row.shape.diameter + 5" />
+      </template>
+    </g>
   </g>
 </template>
 
@@ -72,7 +72,7 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
 .pipe-shells .pipe-rubber-shell{stroke:#343d44}
 .pipe-empty-bores path{stroke:#e8eff3}
 .pipe-empty-bores .pipe-rubber-bore{stroke:#30383c}
-.pipe-interactions{pointer-events:none}.pipe-hit-target{fill:none;stroke:transparent;pointer-events:stroke;cursor:pointer}.pipe-highlight{fill:none;stroke:#00d5ff;opacity:0;pointer-events:none;filter:drop-shadow(0 0 3px #00cfff)}.pipe-hit-target:hover + .pipe-highlight{opacity:.95}
+.pipe-shells,.double-wall-jackets,.pipe-empty-bores,.hose-flanges{pointer-events:none}.pipe-fills,.pipe-motions,.pipe-bridge{pointer-events:none}.pipe-interactions{pointer-events:none}.pipe-hit-target{fill:none;stroke:transparent;stroke-linecap:round;pointer-events:stroke;cursor:pointer}.pipe-highlight{fill:none;stroke:#00d5ff;opacity:0;pointer-events:none;filter:drop-shadow(0 0 3px #00cfff)}.pipe-hit-target:hover + .pipe-highlight{opacity:.95}
 .pipe-flow{stroke-dasharray:8 18;stroke-dashoffset:var(--pipe-phase,0px);animation:pipe-motion 1.15s linear infinite;opacity:.82}
 .pipe-flow.reverse{animation-direction:reverse}
 .pipe-bridge path:first-child{stroke-linecap:butt}
