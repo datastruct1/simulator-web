@@ -7,17 +7,16 @@ import { samplePipe } from './pipingGeometry'
 
 const props = defineProps<{ drawing: PipeDrawing; states: Readonly<Record<string, PipeVisualState>> }>()
 const media = new Map(MEDIA.map(item => [item.id, item]))
-const jacketIds = new Set(['116', '118', '120', '122', '124', '126', '128', '130', '1756782337', '370', '376', '378', '380', '386', '388'])
 const rows = computed(() => props.drawing.pipes.map(shape => {
   const state = props.states[shape.id]
   const medium = state?.filled ? media.get(state.medium) : undefined
   const phase = (state?.forward === false ? shape.end.x + shape.end.y : shape.start.x + shape.start.y) % 26
   const connected = !state?.hoseDisconnected
-  const doubleWall = !shape.soft && /^(engine|lfss|overview)-/.test(shape.id) && shape.diameter >= 15 && jacketIds.has(shape.pipeId || '')
+  const doubleWall = shape.node.attributes?.doubleWallNitrogenJacket === true || (!shape.soft && /^(engine|lfss)-/.test(shape.id) && shape.diameter >= 15)
   const start = samplePipe(shape, 0), end = samplePipe(shape, 1)
   const disconnectedEnd = { ...end, x: end.x - (end.x - start.x) * 0.3, y: end.y + shape.diameter * 3 }
   const path = shape.soft && !connected ? `M ${start.x},${start.y} Q ${(start.x + disconnectedEnd.x) / 2},${Math.max(start.y, disconnectedEnd.y) + shape.diameter * 3} ${disconnectedEnd.x},${disconnectedEnd.y}` : shape.path
-  return { shape, state, medium, phase, connected, start, end, disconnectedEnd, path, doubleWall }
+  return { shape, state, medium: doubleWall ? media.get('nitrogen') : medium, phase, connected, start, end, disconnectedEnd, path, doubleWall }
 }))
 </script>
 
@@ -35,7 +34,7 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
       <path v-for="row in rows" :key="row.shape.id" :d="row.path" :stroke-width="row.doubleWall ? Math.max(1, row.shape.diameter * .5) : Math.max(0.7, row.shape.diameter - 0.6)" :class="{ 'pipe-rubber-bore': row.shape.soft }" />
     </g>
     <g class="pipe-interactions">
-      <template v-for="row in rows" :key="`interaction-${row.shape.id}`">
+      <template v-for="row in rows.filter(item => !item.doubleWall)" :key="`interaction-${row.shape.id}`">
         <path class="pipe-hit-target" :d="row.path" :stroke-width="Math.max(12, row.shape.diameter + 8)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id">
           <title>{{ `管道 ${row.shape.pipeId || row.shape.id} · ${row.shape.node.label || row.shape.node.id}` }}</title>
         </path>
