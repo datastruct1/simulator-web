@@ -5,7 +5,7 @@ import { sensorDefinitions } from '../data/tools'
 import type { Alarm, DeviceChanges, DeviceState, ModalState, OperationLog } from '../types/simulator'
 import { createDevice, inferDeviceKind, isDeviceId, validateSnapshot } from './deviceMetadata'
 import { revolutionSession, writeCoreDevice } from '../core/bridge/session'
-import { processes as coreProcesses } from '../core/index'
+import { demoStepsForProcess, processes as coreProcesses } from '../core/index'
 
 const STORAGE = 'simulator_web.settings.v1'
 const defaultSettings = {
@@ -248,7 +248,7 @@ function startFlow(flowId: string, auto = true, confirmed = false): boolean {
       state.demoPauseByDevice = ''
       state.demoStepName = ''
       demoElapsed = 0
-      demoSteps = (coreProcesses.find(p => p.id === flowId)?.stages ?? []).flatMap(stage => stage.order === 'sequence' ? stage.equipment.map(id => ({name:stage.name,equipment:[id]})) : [{name:stage.name,equipment:stage.equipment}])
+      demoSteps = [...demoStepsForProcess(flowId)]
       if (state.autoDemo) { revolutionSession.dispatch({type:'pressure', active:true}); advanceDemo() }
       if (state.speed <= 0) state.speed = 1
       navigate(flow.page); closeModal(); record(`Revolution core start: ${flow.name}`); notify(`${flow.name} 已由 Revolution 核心启动。`, 'success')
