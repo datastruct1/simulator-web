@@ -3,9 +3,11 @@ import { computed } from 'vue'
 import { MEDIA } from '../../data/piping'
 import type { PipeVisualState } from '../../types/piping'
 import type { PipeDrawing } from './pipingGeometry'
+import type { SceneNode } from '../../types/scene'
 import { samplePipe } from './pipingGeometry'
 
 const props = defineProps<{ drawing: PipeDrawing; states: Readonly<Record<string, PipeVisualState>> }>()
+const emit = defineEmits<{ pipeHover: [event: MouseEvent, node: SceneNode]; pipeLeave: [] }>()
 const media = new Map(MEDIA.map(item => [item.id, item]))
 const rows = computed(() => props.drawing.pipes.map(shape => {
   const state = props.states[shape.id]
@@ -35,9 +37,7 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
     </g>
     <g class="pipe-interactions">
       <template v-for="row in rows.filter(item => !item.doubleWall)" :key="`interaction-${row.shape.id}`">
-        <path class="pipe-hit-target" :d="row.path" :stroke-width="Math.max(12, row.shape.diameter + 8)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id">
-          <title>{{ `管道 ${row.shape.pipeId || row.shape.id} · ${row.shape.node.label || row.shape.node.id}` }}</title>
-        </path>
+        <path class="pipe-hit-target" :d="row.path" :stroke-width="Math.max(12, row.shape.diameter + 8)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id" @mouseenter="emit('pipeHover', $event, row.shape.node)" @mousemove="emit('pipeHover', $event, row.shape.node)" @mouseleave="emit('pipeLeave')" />
         <path class="pipe-highlight" :d="row.path" :stroke-width="row.shape.diameter + 5" />
       </template>
     </g>
