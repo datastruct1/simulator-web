@@ -26,13 +26,13 @@ test('demo uses only core step IDs, pauses after manual input, and confirms rese
 
 test('all 11 document flows expose exact demo ticks, including lockstep parallel branches',()=>{
  const expected={
-  'ship-inerting':['V1701','C1702','V1702','V1609','D1604','M1602','V1602','M102'],
+  'ship-inerting':['V1701','C1701','V1702','V1609','D1604','M1602','V1602','M1102'],
   'shore-inerting':['V1004','M1005','M1001+M1002','Rg001+Rg002','V1603+V1604'],
   'bunkering':['V1002','M1004','M1003','M1002','Rg002','M1602','V1602','M1102','M1101','V1601','M1601','Rg001','M1001','M1006','V1001'],
-  'bunkering-purge':['V1701','C1702','V1702','V1609','D1604','M1602','V1602','M102','M1101','V1601','M1601','Rg001','M1001','M1006','V1001'],
+  'bunkering-purge':['V1701','C1701','V1702','V1609','D1604','M1602','V1602','M1102','M1101','V1601','M1601','Rg001','M1001','M1006','V1001'],
   'supply-aux':['V1102','M1201','V1201+V1202','P101+P102','D1201+D1202','V1203','V1206','V1207','C1201'],
   'supply-main':['V1102','M1201','V1201+V1202','P101+P102','D1201+D1202','V1203','V1206','V1207','V1231+V1232','M1301+M1302','Engine01+Engine02'],
-  'supply-purge':['V1701','C1702','V1702','D1421+D1411','Engine02+Engine01'],
+  'supply-purge':['V1701','C1701','V1702','D1421+D1411','Engine02+Engine01'],
   'recovery-waste':['V1605','V1501+V1502','P201+P202','D1501+D1502'],
   'shore-discharge':['V1501+V1502','P201+P202','D1501+D1502','V1608','Rg003'],
   heating:['V1404','V1403','P401','V1401','V1402','C1401','P402'],
