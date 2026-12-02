@@ -74,7 +74,7 @@ test('flow-specific pipe mapping preserves source-to-end direction and never bor
  assert.equal(source.flowing,true)
  const overview=buildPipingGeometry(getScene('overview').nodes)
  const pipes=corePipeStates('overview',overview,state,frame)
- const sourcePipe=overview.pipes.find(p=>String(p.pipeId)==='1755764700344')
+ const sourcePipe=overview.pipes.find(p=>String(p.pipeId)==='12')
  assert.ok(sourcePipe,'overview drawing contains NitSource→V1004 pipe')
  assert.deepEqual([pipes[sourcePipe.id].medium,pipes[sourcePipe.id].flowing,pipes[sourcePipe.id].forward],['nitrogen',true,true])
  let methanol=c.dispatch(c.initialRuntime(),{type:'start',processId:'bunkering',statePolicy:'reset'})

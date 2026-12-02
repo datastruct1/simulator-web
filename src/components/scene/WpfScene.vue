@@ -99,7 +99,7 @@ function deviceFor(node: SceneNode): SceneDevice | undefined {
   })()
   if (node.kind === 'button' && /^Pump(?:Start|StopCommamd)/.test(node.command || '')) return lookup.value[normalizedDeviceId('WaterControlPanel')]
   if (node.kind === 'hose' && nodeAttribute(node, 'material') === 'Soft' && scene.value.id === 'overview') {
-    const id = ({ '29': 'Rg001', '34': 'Rg002', '52': 'Rg003' } as Record<string, string>)[nodeAttribute(node, 'pipeId')]
+    const id = ({ '91': 'Rg001', '92': 'Rg002', '93': 'Rg003' } as Record<string, string>)[nodeAttribute(node, 'pipeId')]
     if (id) { const hose = lookup.value[normalizedDeviceId(id)]; if (hose) return { ...hose, ...coreSwitch(revolutionSession.derived, id) } }
   }
   const device = display
