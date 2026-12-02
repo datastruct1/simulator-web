@@ -1,5 +1,6 @@
 import imported from './workflows.generated.json'
 import type { Workflow } from '../types/simulator'
+import { processes as coreProcesses, equipment as coreEquipment } from '../integrations/revolution/core/index'
 
 export const pages = [
   { id: 'overview', title: '系统总览', short: '系统总览', icon: 'LayoutDashboard', source: 'IndexView.xaml' },
@@ -14,7 +15,20 @@ export const pages = [
   { id: 'control', title: '总控室', short: '总控室', icon: 'SlidersHorizontal', source: 'GeneralControlView.xaml' },
 ] as const
 
-export const workflows = imported.workflows as unknown as Workflow[]
+const legacyWorkflowRows = imported.workflows as unknown as Workflow[]
+const coreBusinessIds = new Set(coreEquipment.map(item => item.businessId))
+export const workflows: Workflow[] = coreProcesses.map(process => {
+  const legacy = legacyWorkflowRows.find(item => item.id === process.id)
+  const steps = process.stages.map(stage => ({
+    stage: stage.name,
+    name: stage.name,
+    description: `${stage.evidence}; ${stage.order}`,
+    deviceId: stage.equipment.join(' '),
+    rules: stage.equipment.filter(id => coreBusinessIds.has(id)).map(id => ({ type: 'DeviceOpen' as const, name: id, value: 1, weight: 1 })),
+  }))
+  return { id: process.id, name: process.name, category: legacy?.category ?? '核心流程', page: legacy?.page ?? 'overview', requiresSafety: legacy?.requiresSafety ?? false, initial: {}, steps, final: {} } as Workflow
+})
+
 export const initialDevices = imported.devices
 export const presets = imported.presets
 

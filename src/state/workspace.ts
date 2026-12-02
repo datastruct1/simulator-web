@@ -63,7 +63,7 @@ function seedState(): WorkspaceState {
       { ...taskBase, id: 'task-operation', title: '岸载惰化操作任务（本地演示）', description: '先完成安全检查，然后按工艺流程手动操作。考核按实际完成步骤评分。', kind: 'operation', paperId: '', operationId: 'shore-inerting', durationMinutes: 20, snapshot: { flowId: 'shore-inerting', maxScore: 100, passPercent: 60 } },
     ],
     files: builtinMaterials.map(material => ({ id: material.id, name: material.name, type: 'text/plain', size: new Blob([material.text]).size, addedAt: createdAt, publishedAt: createdAt, allStudents: true, participants: [], origin: 'builtin', storage: 'builtin', builtinText: material.text })),
-    scores: [], scenes: [sceneFromWorkflow('pump-failure')], hiddenFlowIds: [], favourites: {}, submittedTaskKeys: [], activeTheory: null, activeOperation: null,
+    scores: [], scenes: [], hiddenFlowIds: [], favourites: {}, submittedTaskKeys: [], activeTheory: null, activeOperation: null,
     pendingLaunch: null, lastScoreId: '', offlineStudentId: 'student-demo', teacherTab: 'home', studentTab: 'home', examTab: 'menu', editorDraft: null,
     editorSelectedState: '', recording: { active: false, autoIncrement: true, nextIndex: 1, lastLogId: '' },
   }

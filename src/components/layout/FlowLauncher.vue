@@ -6,7 +6,7 @@ import { useSimulator } from '../../state/simulator'
 
 const emit = defineEmits<{ close: [] }>()
 const { state, startFlow } = useSimulator()
-const manualActive = computed(() => state.flowRunning && !state.autoDemo && !state.flowId)
+const demoActive = computed(() => state.flowRunning && state.autoDemo && !!state.flowId)
 const demoIds = ['ship-inerting', 'shore-inerting', 'bunkering', 'bunkering-purge', 'supply-aux', 'supply-main', 'supply-purge', 'recovery-waste', 'shore-discharge', 'heating', 'cooling', 'stop']
 const visibleFlows = computed(() => demoIds.map(id => workflows.find(flow => flow.id === id)).filter((flow): flow is typeof workflows[number] => !!flow))
 const groups = computed(() => [...new Set(visibleFlows.value.map(flow => flow.category))])
@@ -16,8 +16,8 @@ function launch(id: string) { if (startFlow(id, true)) emit('close') }
 <template>
   <div class="flow-launcher" role="region" aria-label="流程演示选择">
     <header><div><UiIcon name="Workflow" /><strong>选择仿真流程</strong></div><button class="btn btn-ghost btn-sm" aria-label="关闭流程选择" @click="emit('close')"><UiIcon name="X" :size="16" /></button></header>
-    <div class="flow-groups"><section v-for="group in groups" :key="group"><h3>{{ group }}</h3><button v-for="flow in visibleFlows.filter(item => item.category === group)" :key="flow.id" class="flow-choice" :data-flow="flow.id" :disabled="manualActive" @click="launch(flow.id)"><span>{{ flow.name }}</span><small>{{ flow.steps.length }} 步</small><UiIcon name="ChevronRight" :size="14" /></button></section></div>
-    <footer><UiIcon name="Info" :size="14" />{{ manualActive ? '请先退出手动操作，再启动流程演示。' : '所有流程仅在本地模拟。' }}</footer>
+    <div class="flow-groups"><section v-for="group in groups" :key="group"><h3>{{ group }}</h3><button v-for="flow in visibleFlows.filter(item => item.category === group)" :key="flow.id" class="flow-choice" :data-flow="flow.id" :disabled="false" @click="launch(flow.id)"><span>{{ flow.name }}</span><small>{{ flow.steps.length }} 步</small><UiIcon name="ChevronRight" :size="14" /></button></section></div>
+    <footer><UiIcon name="Info" :size="14" />{{ demoActive ? '选择另一流程将确认并重置当前演示。' : '演示按流程步骤运行，不计分。' }}</footer>
   </div>
 </template>
 

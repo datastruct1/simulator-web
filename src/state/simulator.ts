@@ -220,10 +220,6 @@ function advanceDemo() {
   state.stepIndex++
 }
 function startFlow(flowId: string, auto = true, confirmed = false): boolean {
-  if (auto && state.flowRunning && !state.autoDemo && !state.flowId) {
-    notify('请先退出手动操作，再启动流程演示。', 'warning')
-    return false
-  }
   const flow = workflows.find(item => item.id === flowId)
   if (!flow) { notify('未找到所选仿真流程。', 'error'); return false }
   const assessment = state.workspaces.activeAssessment
@@ -237,8 +233,8 @@ function startFlow(flowId: string, auto = true, confirmed = false): boolean {
     return false
   }
   // Host explicit start, without local device presets. Existing assessment launch is migrated separately.
-  if (flowId === 'stop') { stopFlow(); return true }
-  if (!assessment?.customScene && coreProcesses.some(process => process.id === flowId)) {
+  if (flowId === 'stop') { stopFlow(); state.flowId=''; state.stepIndex=0; state.coreOwned=false; return true }
+  if (coreProcesses.some(process => process.id === flowId)) {
     try {
       if (auto && !confirmed && revolutionSession.runtime?.activeProcess) {
         openModal('confirm', '切换流程演示', {message: `结束当前流程并重置设备，再启动「${flow.name}」？`, confirmLabel: '切换流程', action: () => startFlow(flowId, auto, true)})
@@ -247,16 +243,13 @@ function startFlow(flowId: string, auto = true, confirmed = false): boolean {
       if (revolutionSession.runtime?.activeProcess) revolutionSession.stop()
       revolutionSession.start(flowId)
       state.coreOwned = true
-      state.flowId = flowId; state.stepIndex = 0; state.flowRunning = true; state.autoDemo = auto; state.paused = false; state.highlightId = ''; state.manualAutoStart = false
+      state.flowId = flowId; state.stepIndex = 0; state.flowRunning = true; state.autoDemo = auto && !assessment?.customScene; state.paused = false; state.highlightId = ''; state.manualAutoStart = false
       state.elapsed = 0
       state.demoPauseByDevice = ''
       state.demoStepName = ''
       demoElapsed = 0
       demoSteps = (coreProcesses.find(p => p.id === flowId)?.stages ?? []).flatMap(stage => stage.order === 'sequence' ? stage.equipment.map(id => ({name:stage.name,equipment:[id]})) : [{name:stage.name,equipment:stage.equipment}])
-      if (auto) {
-        revolutionSession.dispatch({type:'pressure', active:true})
-        advanceDemo()
-      }
+      if (state.autoDemo) { revolutionSession.dispatch({type:'pressure', active:true}); advanceDemo() }
       if (state.speed <= 0) state.speed = 1
       navigate(flow.page); closeModal(); record(`Revolution core start: ${flow.name}`); notify(`${flow.name} 已由 Revolution 核心启动。`, 'success')
       return true
@@ -272,7 +265,7 @@ function stopFlow() {
   // Explicit exit must stay stopped until the user re-enters or resets.
   if (isFreeManual()) state.manualAutoStart = false
   if (state.flowId) record(`结束操作：${currentFlow.value?.name || state.flowId}`)
-  state.flowRunning = false
+  state.flowRunning = false; state.flowId=''; state.stepIndex=0
   state.autoDemo = false
   state.demoPauseByDevice = ''
   state.demoStepName = ''
@@ -330,6 +323,7 @@ function applyPreset(name: string) {
 }
 function reset() {
   if (simulationLocked()) return
+  state.flowRunning=false; state.flowId=''; state.stepIndex=0; state.autoDemo=false; state.demoPauseByDevice=''; state.demoStepName=''; state.coreOwned=false
   stopFlow()
   state.coreOwned = false
   revolutionSession.reset()

@@ -35,7 +35,8 @@ beforeEach(async () => {
 function localScene(mode = 'state') {
   const scene = domain.emptyScene()
   scene.mode = mode
-  scene.name = '可执行的本地测试场景'
+  scene.flowId = 'bunkering'
+  scene.name = '流程定义关联场景测试'
   scene.workloadName = '初始阀门关闭'
   scene.workload = { schemaVersion: 1, name: '初始阀门关闭', elapsed: 0, devices: { V1601: { value: 0, working: false, enabled: true, error: false } } }
   if (mode === 'sequence') {
@@ -168,7 +169,7 @@ test('场景 JSON 必须有合法属性/比较/来源/逻辑和设备编号，�
   const bad = domain.clone(scene)
   bad.states[1].groups[0].events[0].action = { ...domain.emptyAction(), kind: 'device', deviceId: '__proto__' }
   assert.notEqual(domain.validateScene(bad), '')
-  assert.equal(workspace.data.scenes.length, defaults.scenes.length)
+  assert.deepEqual(workspace.data.scenes, defaults.scenes)
   assert.equal({}.value, undefined)
 })
 
