@@ -40,15 +40,27 @@ function bunkeringHits(pair: DevicePair, flowId: FlowId): FlowEdgeHit[] {
     ...chainHits(pair, inletTags[flowId], index => `${flowId}.pipe.inlet.${index + 2}`),
     ...chainHits(pair, ventTags, index => `${flowId}.pipe.vent.${index + 2}`),
   ]
+  const sourceTag = inletTags[flowId][0]
+  const sourceNames = flowId === 'bunkering' ? ['MethanolSource', 'Outdoor@V1002'] : ['NitSource', 'NitrogenSupply', 'Outdoor@V1701']
+  if (sourceNames.includes(from) && to === sourceTag) hits.push({ edgeId: `${flowId}.pipe.inlet.1`, forward: true })
+  else if (sourceNames.includes(to) && from === sourceTag) hits.push({ edgeId: `${flowId}.pipe.inlet.1`, forward: false })
   const inletLast = inletTags[flowId][inletTags[flowId].length - 1]
+  const ventFirst = ventTags[0]
+  if (from === 'T101' && to === ventFirst) hits.push({ edgeId: `${flowId}.pipe.vent.1`, forward: true })
+  else if (to === 'T101' && from === ventFirst) hits.push({ edgeId: `${flowId}.pipe.vent.1`, forward: false })
   const ventLast = ventTags[ventTags.length - 1]
   if ((inletLast === from && to === 'T101') || (inletLast === to && from === 'T101')) hits.push({ edgeId: `${flowId}.pipe.tank-in`, forward: inletLast === from })
-  if ((ventLast === from && to === 'GASBOUND') || (ventLast === to && from === 'GASBOUND')) hits.push({ edgeId: `${flowId}.pipe.gas-boundary`, forward: ventLast === from })
+  const isVentBoundary = (tag: string) => tag === 'GASBOUND' || tag === `Outdoor@${ventLast}`
+  if ((ventLast === from && isVentBoundary(to)) || (ventLast === to && isVentBoundary(from))) hits.push({ edgeId: `${flowId}.pipe.gas-boundary`, forward: ventLast === from })
   return hits
 }
 
 /** 岸载惰化：旧路由表把三通（SPLIT）当成直通，这里取“下游设备所在的那条边”，标记为近似。 */
 const SHORE_PAIRS: Readonly<Record<string, FlowEdgeHit>> = Object.freeze({
+  'NitSource>V1004': { edgeId: 'shore.pipe.source-v1004', forward: true },
+  'NitrogenSupply>V1004': { edgeId: 'shore.pipe.source-v1004', forward: true },
+  'V1603>Outdoor@V1603': { edgeId: 'shore.pipe.v1603-boundary', forward: true },
+  'V1604>Outdoor@V1604': { edgeId: 'shore.pipe.v1604-boundary', forward: true },
   'V1004>M1005': { edgeId: 'shore.pipe.v1004-m1005', forward: true },
   'M1005>M1001': { edgeId: 'shore.pipe.m1005-split', forward: true, approximate: 'junction-passthrough' },
   'M1001>Rg001': { edgeId: 'shore.pipe.m1001-rg001', forward: true },

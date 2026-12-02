@@ -10,7 +10,7 @@ test('M1-c maps evidence-backed pipes only and keeps unmapped pipe empty',async(
  const core=await loadRevolutionCore();
  for(const page of ['bunkering','bunkering-front']){
   const drawing=buildPipingGeometry(getScene(page).nodes),stats=mappingCounts(page,drawing)
-  assert.deepEqual(stats, page === 'bunkering' ? {total:37,mapped:16,unmapped:21} : {total:26,mapped:10,unmapped:16})
+  assert.deepEqual(stats, page === 'bunkering' ? {total:37,mapped:16,unmapped:21} : {total:26,mapped:11,unmapped:15})
   let runtime=core.initialRuntime();runtime=core.dispatch(runtime,{type:'start',processId:'bunkering',statePolicy:'reset'});const states=corePipeStates(page,drawing,runtime,core.deriveRuntime(runtime))
   for(const pipe of drawing.pipes){const entry=map.pages[page]?.[String(pipe.pipeId)];if(!entry){assert.equal(states[pipe.id]?.filled,false);assert.equal(states[pipe.id]?.flowing,false)}}
  }
@@ -57,3 +57,30 @@ test('all 10 drawings render only matching core edges or empty bores for all 11 
   }
  }
 });
+
+test('flow-specific pipe mapping preserves source-to-end direction and never borrows another process edge',async()=>{
+ const c=await loadRevolutionCore()
+ const sourceHit=c.resolveFlowEdges(['NitSource','V1004'],'shore-inerting')
+ assert.deepEqual(sourceHit.map(x=>[x.edgeId,x.forward]),[['shore.pipe.source-v1004',true]])
+ assert.deepEqual(c.resolveFlowEdges(['V1004','NitSource'],'shore-inerting').map(x=>x.forward),[false])
+ assert.equal(c.resolveFlowEdges(['M1002','Rg002'],'shore-inerting')[0]?.forward,true)
+ assert.equal(c.resolveFlowEdges(['M1002','Rg002'],'bunkering')[0]?.forward,true)
+ assert.equal(c.resolveFlowEdges(['M1002','Rg002'],'bunkering-purge').length,0)
+ let state=c.dispatch(c.initialRuntime(),{type:'start',processId:'shore-inerting',statePolicy:'reset'})
+ state=c.dispatch(state,{type:'pressure',active:true})
+ for(const id of ['V1004','M1005','M1001','M1002','Rg001','Rg002','V1603','V1604']) state=c.dispatch(state,{type:'device',businessId:id,active:true,origin:'demo'})
+ const frame=c.deriveRuntime(state)
+ const source=frame.edges['shore.pipe.source-v1004']
+ assert.equal(source.flowing,true)
+ const overview=buildPipingGeometry(getScene('overview').nodes)
+ const pipes=corePipeStates('overview',overview,state,frame)
+ const sourcePipe=overview.pipes.find(p=>String(p.pipeId)==='1755764700344')
+ assert.ok(sourcePipe,'overview drawing contains NitSource→V1004 pipe')
+ assert.deepEqual([pipes[sourcePipe.id].medium,pipes[sourcePipe.id].flowing,pipes[sourcePipe.id].forward],['nitrogen',true,true])
+ let methanol=c.dispatch(c.initialRuntime(),{type:'start',processId:'bunkering',statePolicy:'reset'})
+ methanol=c.dispatch(methanol,{type:'pressure',active:true})
+ for(const id of ['V1002','M1004','M1003','M1002','Rg002','M1602','V1602','M1102']) methanol=c.dispatch(methanol,{type:'device',businessId:id,active:true,origin:'manual'})
+ const methanolFrame=c.deriveRuntime(methanol)
+ assert.equal(methanolFrame.edges['bunkering.pipe.inlet.1'].flowing,true)
+ assert.equal(c.resolveFlowEdges(['M1002','M1005'],'shore-inerting')[0]?.forward,false)
+})
