@@ -12,6 +12,8 @@ export { createAlarmTracker, feedAlarm, settleAlarm, lit101AlarmLevel, ALARM_PEN
 export { assessmentByFlow, assessmentDefinitions, validateAssessmentDefinition } from './assessment/contract'
 export type { AssessmentDefinition, AssessmentRule, AssessmentStage } from './assessment/contract'
 export { processes, demoStepsForProcess } from './processes'
+export { PROCESS_PATHS, isOperatedDevice, pathDevices, pathPipes, pathVariants, processPath } from './processPipes'
+export type { PathStep, ProcessPath } from './processPipes'
 export { resolveFlowEdges, resolveFlowEdge, hasCoreTopology } from './edgeLookup'
 export { branchNodes, branchEdges, branchSegmentPairs } from './auxiliaryBranches'
 export { equipment } from './equipment'

@@ -146,7 +146,7 @@ test('recovery handling list records provenance and keeps the shore-discharge na
   const config = alarmHandlingConfig('recovery-waste')
   assert.equal(config.handlingValves.includes('D1501'), false, 'D-prefixed valve is not a gas valve')
   assert.ok(config.handlingValves.includes('H1503'), 'handout 2.6.1 common path keeps H1503')
-  assert.deepEqual(config.valveSources['H1503'], ['branch'])
+  assert.deepEqual(config.valveSources['H1503'], ['branch', 'stage:回收舱入口'])
   assert.equal(config.handlingValves.includes('H1502'), false, 'H1502 belongs to the shore-discharge inlet only')
   assert.ok(config.notes.some(note => note.includes('D1501')))
   const discharge = alarmHandlingConfig('shore-discharge')

@@ -4,12 +4,13 @@ import { MEDIA } from '../../data/piping'
 import type { PipeVisualState } from '../../types/piping'
 import type { PipeDrawing } from './pipingGeometry'
 import type { SceneNode } from '../../types/scene'
+import { isHiddenPipeByDebug } from '../../dev/pathDebug'
 import { samplePipe } from './pipingGeometry'
 
-const props = defineProps<{ drawing: PipeDrawing; states: Readonly<Record<string, PipeVisualState>> }>()
-const emit = defineEmits<{ pipeHover: [event: MouseEvent, node: SceneNode]; pipeLeave: [] }>()
+const props = defineProps<{ drawing: PipeDrawing; states: Readonly<Record<string, PipeVisualState>>; focusId?: string }>()
+const emit = defineEmits<{ pipeHover: [event: MouseEvent, node: SceneNode]; pipeLeave: []; pipePick: [nodeId: string, pipeId: string, label: string, forward: boolean | undefined] }>()
 const media = new Map(MEDIA.map(item => [item.id, item]))
-const rows = computed(() => props.drawing.pipes.map(shape => {
+const rows = computed(() => props.drawing.pipes.filter(shape => !isHiddenPipeByDebug(shape.id)).map(shape => {
   const state = props.states[shape.id]
   const medium = state?.filled ? media.get(state.medium) : undefined
   const phase = (state?.forward === false ? shape.end.x + shape.end.y : shape.start.x + shape.start.y) % 26
@@ -18,7 +19,10 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
   const start = samplePipe(shape, 0), end = samplePipe(shape, 1)
   const disconnectedEnd = { ...end, x: end.x - (end.x - start.x) * 0.3, y: end.y + shape.diameter * 3 }
   const path = shape.soft && !connected ? `M ${start.x},${start.y} Q ${(start.x + disconnectedEnd.x) / 2},${Math.max(start.y, disconnectedEnd.y) + shape.diameter * 3} ${disconnectedEnd.x},${disconnectedEnd.y}` : shape.path
-  return { shape, state, medium: doubleWall ? media.get('nitrogen') : medium, phase, connected, start, end, disconnectedEnd, path, doubleWall }
+  const declared = shape.node.attributes?.flowForward
+  const direction = typeof declared === 'boolean' ? declared : undefined
+  const focused = props.focusId === shape.id
+  return { focused, direction, shape, state, medium: doubleWall ? media.get('nitrogen') : medium, phase, connected, start, end, disconnectedEnd, path, doubleWall }
 }))
 </script>
 
@@ -59,8 +63,9 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
     </g>
     <g class="pipe-interactions">
       <template v-for="row in rows.filter(item => !item.doubleWall)" :key="`interaction-${row.shape.id}`">
-        <path class="pipe-hit-target" :d="row.path" :stroke-width="row.shape.diameter + (row.shape.soft ? 30 : 22)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id" @mouseenter="emit('pipeHover', $event, row.shape.node)" @mousemove="emit('pipeHover', $event, row.shape.node)" @mouseleave="emit('pipeLeave')" />
+        <path class="pipe-hit-target" :d="row.path" :stroke-width="row.shape.diameter + (row.shape.soft ? 30 : 22)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id" @mouseenter="emit('pipeHover', $event, row.shape.node)" @mousemove="emit('pipeHover', $event, row.shape.node)" @mouseleave="emit('pipeLeave')" @click.stop="emit('pipePick', row.shape.id, row.shape.pipeId || row.shape.id, row.shape.node.label || row.shape.node.id, row.direction)" />
         <path class="pipe-highlight" :d="row.path" :stroke-width="row.shape.diameter + 5" />
+        <path v-if="row.focused" class="pipe-focus" :d="row.path" :stroke-width="row.shape.diameter + 10" />
       </template>
     </g>
   </g>
@@ -72,10 +77,11 @@ const rows = computed(() => props.drawing.pipes.map(shape => {
 .pipe-shells .pipe-rubber-shell{stroke:#343d44}
 .pipe-empty-bores path{stroke:#e8eff3}
 .pipe-empty-bores .pipe-rubber-bore{stroke:#30383c}
-.pipe-shells,.double-wall-jackets,.pipe-empty-bores,.hose-flanges{pointer-events:none}.pipe-fills,.pipe-motions,.pipe-bridge{pointer-events:none}.pipe-interactions{pointer-events:none}.pipe-hit-target{fill:none;stroke:transparent;stroke-linecap:round;pointer-events:stroke;cursor:pointer}.pipe-highlight{fill:none;stroke:#00d5ff;opacity:0;pointer-events:none;filter:drop-shadow(0 0 3px #00cfff)}.pipe-hit-target:hover + .pipe-highlight{opacity:.95}
+.pipe-shells,.double-wall-jackets,.pipe-empty-bores,.hose-flanges{pointer-events:none}.pipe-fills,.pipe-motions,.pipe-bridge{pointer-events:none}.pipe-interactions{pointer-events:none}.pipe-hit-target{fill:none;stroke:transparent;stroke-linecap:round;pointer-events:stroke;cursor:pointer}.pipe-highlight{fill:none;stroke:#00d5ff;opacity:0;pointer-events:none;filter:drop-shadow(0 0 3px #00cfff)}.pipe-hit-target:hover + .pipe-highlight{opacity:.95}.pipe-focus{fill:none;stroke:#ff2d95;opacity:.95;pointer-events:none;filter:drop-shadow(0 0 6px #ff2d95)}
 .pipe-flow{stroke-dasharray:8 18;stroke-dashoffset:var(--pipe-phase,0px);animation:pipe-motion 1.15s linear infinite;opacity:.82}
 .pipe-flow.reverse{animation-direction:reverse}
 .pipe-bridge path:first-child{stroke-linecap:butt}
-@keyframes pipe-motion{from{stroke-dashoffset:var(--pipe-phase,0px)}to{stroke-dashoffset:calc(var(--pipe-phase,0px) + 26px)}}
+/* Dashes travel along increasing path length so forward=true renders start->end (left->right / top->bottom). */
+@keyframes pipe-motion{from{stroke-dashoffset:calc(var(--pipe-phase,0px) + 26px)}to{stroke-dashoffset:var(--pipe-phase,0px)}}
 @media(prefers-reduced-motion:reduce){.pipe-flow{animation:none;opacity:.65}}
 </style>

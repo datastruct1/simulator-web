@@ -9,6 +9,8 @@ import { revolutionSession } from '../../core/bridge/session'
 import { coreSwitch, readCoreMeasurement } from '../../core/bridge/viewModel'
 import { MEDIA } from '../../data/piping'
 import { getScene, isInteractiveNode, nodeAttribute, nodeUnit, nodeValue, normalizedDeviceId } from './scenes'
+import PathDebugPanel from '../dev/PathDebugPanel.vue'
+import { deletePipeByDebug, isHiddenByDebug, mapPipe, pathDebug, pickDevice, pickPipe, setUnmapped } from '../../dev/pathDebug'
 
 const props = defineProps<{
   sceneId: string
@@ -24,6 +26,7 @@ const emit = defineEmits<{
   operate: [node: SceneNode]
   action: [command: string, node?: SceneNode]
 }>()
+const devMode = import.meta.env.DEV
 const uid = `wpf-${useId().replace(/[^a-z0-9_-]/gi, '')}`
 const scene = computed(() => getScene(props.sceneId))
 const freeManual = computed(() => props.flowId === '__manual__')
@@ -39,7 +42,7 @@ const filledPipes = computed(() => Object.values(pipeStates.value).filter(pipe =
 const flowingPipes = computed(() => Object.values(pipeStates.value).filter(pipe => pipe.flowing).length)
 const sceneLayers = computed(() => [
   { id: 'background', nodes: scene.value.nodes.filter(node => ['region', 'shape'].includes(node.kind)) },
-  { id: 'equipment', nodes: scene.value.nodes.filter(node => !['region', 'shape'].includes(node.kind) && !(node.kind === 'valve' && /^rg00[123]$/i.test(node.deviceId || ''))) },
+  { id: 'equipment', nodes: scene.value.nodes.filter(node => !['region', 'shape'].includes(node.kind) && !(node.kind === 'valve' && /^rg00[123]$/i.test(node.deviceId || '')) && !isHiddenByDebug(node.deviceId)) },
 ])
 const viewport = ref<HTMLDivElement>()
 const svg = ref<SVGSVGElement>()
@@ -55,6 +58,11 @@ const menu = ref<{ node: SceneNode; x: number; y: number }>()
 // M1-a: presentation-only selection marker; it never represents core success.
 const selectedNodeId = ref<string>()
 watch(() => props.sceneId, () => { selectedNodeId.value = undefined })
+const overviewPipeIds = new Set(getScene('overview').nodes.filter(node => node.kind === 'pipe' || node.kind === 'hose').map(node => String(node.attributes?.pipeId ?? '')))
+watch([() => props.sceneId, () => pathDebug.mode, () => pathDebug.mapPairs.length], () => {
+  if (pathDebug.mode !== 'map' || scene.value.id === 'overview') { setUnmapped([]); return }
+  setUnmapped(scene.value.nodes.filter(node => (node.kind === 'pipe' || node.kind === 'hose') && !overviewPipeIds.has(String(node.attributes?.pipeId ?? ''))).map(node => ({ id: node.id, pipeId: String(node.attributes?.pipeId ?? '') })))
+}, { immediate: true })
 watch(() => corePipe.runtime.value?.activeProcess, active => { if (!active) selectedNodeId.value = undefined })
 const selection = ref<SceneRect>()
 const lookup = computed(() => {
@@ -221,6 +229,10 @@ function endPointer(event: PointerEvent) {
 }
 function activate(node: SceneNode) {
   if (didDrag) { didDrag = false; return }
+  if (pathDebug.mode === 'map') return
+  if (((pathDebug.mode === 'pick') || (pathDebug.mode === 'delete')) && isPipe(node)) return
+  if ((pathDebug.mode === 'delete')) { pathDebug.hidden.push(node.deviceId || node.id); return }
+  if ((pathDebug.mode === 'pick')) { pickDevice(node.deviceId || node.label || node.id, node.label || node.deviceId || node.id); selectedNodeId.value = undefined; hover.value = undefined; return }
   selectedNodeId.value = canGlow(node) ? node.id : undefined
   hover.value = undefined
   menu.value = undefined
@@ -254,6 +266,19 @@ const canGlow = (node: SceneNode) => !isPipe(node) && isInteractiveNode(node)
 function enterPipe(event: MouseEvent, node: SceneNode) {
   if (dragging.value || menu.value) return
   hover.value = { node, ...localPoint(event) }
+}
+watch(() => pathDebug.picks.map(pick => `${pick.id}:${pick.forward}`).join('|'), () => {
+  for (const pick of pathDebug.picks) {
+    if (pick.kind !== 'pipe') continue
+    const node = scene.value.nodes.find(item => item.id === pick.id)
+    const direction = pick.forward === false ? false : true
+    if (node && node.attributes?.flowForward !== direction) node.attributes = { ...node.attributes, flowForward: direction }
+  }
+})
+function onPipePick(nodeId: string, pipeId: string, label: string, forward: boolean | undefined) {
+  if ((pathDebug.mode === 'delete')) { deletePipeByDebug(nodeId); return }
+  if (pathDebug.mode === 'map') { mapPipe(scene.value.id, pipeId); return }
+  pickPipe(nodeId, label, pipeId, forward ?? pathDebug.direction)
 }
 function enterNode(event: MouseEvent, node: SceneNode) {
   if (isPipe(node)) return
@@ -377,8 +402,8 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
         <g :transform="`translate(${transform.x} ${transform.y}) scale(${transform.scale})`" class="diagram-content">
           <rect :width="scene.width" :height="scene.height" :fill="scene.background" @dblclick.prevent="doubleClick" @click="menu = undefined; selectedNodeId = undefined" @contextmenu.prevent="menu = undefined" />
           <template v-for="layer in sceneLayers" :key="layer.id">
-            <PipeLayer v-if="layer.id === 'equipment'" :drawing="pipeDrawing" :states="pipeStates" @pipe-hover="enterPipe" @pipe-leave="hover = undefined" />
-          <g v-for="node in layer.nodes" :key="node.id" :transform="nodeTransform(node)" :class="['scene-node', { interactive: isInteractiveNode(node), highlighted: isHighlighted(node), 'device-glow': canGlow(node) && ((hover && canGlow(hover.node) ? hover.node.id : selectedNodeId) === node.id), faulted: deviceFor(node)?.error }]" :data-node-id="node.id" :data-device-id="node.deviceId" :data-runtime-device-id="deviceFor(node)?.id" :data-node-kind="node.kind" :data-pipe-id="pipeStates[node.id]?.pipeId" :data-blocked-by="pipeStates[node.id]?.blockedBy" :data-medium="pipeStates[node.id]?.medium" :data-filled="pipeStates[node.id]?.filled" :data-flowing="pipeStates[node.id]?.flowing" :role="isInteractiveNode(node) ? 'button' : undefined" :tabindex="isInteractiveNode(node) ? 0 : undefined" :aria-label="isInteractiveNode(node) ? ariaLabel(node) : undefined" :aria-disabled="!freeManual && deviceFor(node)?.enabled === false ? 'true' : undefined" @click.capture="selectComponent(node)" @click.stop="activate(node)" @keydown.enter.stop.prevent="activate(node)" @keydown.space.stop.prevent="activate(node)" @mouseenter="enterNode($event, node)" @mousemove="enterNode($event, node)" @mouseleave="hover = undefined" @focus="focusNode(node)" @blur="hover = undefined" @contextmenu.stop.prevent="rightClick($event, node)">
+            <PipeLayer v-if="layer.id === 'equipment'" :drawing="pipeDrawing" :states="pipeStates" @pipe-hover="enterPipe" @pipe-leave="hover = undefined" @pipe-pick="onPipePick" :focus-id="pathDebug.focus ?? undefined" />
+          <g v-for="node in layer.nodes" :key="node.id" :transform="nodeTransform(node)" :style="(pathDebug.mode === 'pick') && isPipe(node) ? { pointerEvents: 'none' } : undefined" :class="['scene-node', { interactive: isInteractiveNode(node), highlighted: isHighlighted(node), 'device-glow': canGlow(node) && ((hover && canGlow(hover.node) ? hover.node.id : selectedNodeId) === node.id), faulted: deviceFor(node)?.error }]" :data-node-id="node.id" :data-device-id="node.deviceId" :data-runtime-device-id="deviceFor(node)?.id" :data-node-kind="node.kind" :data-pipe-id="pipeStates[node.id]?.pipeId" :data-blocked-by="pipeStates[node.id]?.blockedBy" :data-medium="pipeStates[node.id]?.medium" :data-filled="pipeStates[node.id]?.filled" :data-flowing="pipeStates[node.id]?.flowing" :role="isInteractiveNode(node) ? 'button' : undefined" :tabindex="isInteractiveNode(node) ? 0 : undefined" :aria-label="isInteractiveNode(node) ? ariaLabel(node) : undefined" :aria-disabled="!freeManual && deviceFor(node)?.enabled === false ? 'true' : undefined" @click.capture="selectComponent(node)" @click.stop="activate(node)" @keydown.enter.stop.prevent="activate(node)" @keydown.space.stop.prevent="activate(node)" @mouseenter="enterNode($event, node)" @mousemove="enterNode($event, node)" @mouseleave="hover = undefined" @focus="focusNode(node)" @blur="hover = undefined" @contextmenu.stop.prevent="rightClick($event, node)">
             <rect v-if="isInteractiveNode(node)" class="node-hit-area" :x="node.width < 12 ? (node.width - 12) / 2 : 0" :y="node.height < 12 ? (node.height - 12) / 2 : 0" :width="Math.max(12, node.width)" :height="Math.max(12, node.height)" fill="transparent" />
             <SceneSymbol v-if="!['pipe', 'hose'].includes(node.kind)" :node="node" :device="deviceFor(node)" :running="running" :uid="uid" :station-type="stationType" :free-manual="freeManual" @action="(command, value) => symbolAction(command, node, value)" />
             <rect v-if="isHighlighted(node)" class="node-highlight" x="-4" y="-4" :width="Math.max(12, node.width) + 8" :height="Math.max(12, node.height) + 8" rx="5" fill="none" stroke="#004ea0" stroke-width="2.5" vector-effect="non-scaling-stroke" />
@@ -411,6 +436,7 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
         <rect v-for="region in scene.regions" :key="region.id" :x="region.x" :y="region.y" :width="region.width" :height="region.height" fill="#ffffff66" stroke="#cc3030" stroke-width="8" />
         <rect :x="selectedViewport.x" :y="selectedViewport.y" :width="selectedViewport.width" :height="selectedViewport.height" fill="#004ea025" stroke="#004ea0" stroke-width="15" />
       </svg>
+      <PathDebugPanel v-if="devMode" />
     </div>
   </section>
 </template>

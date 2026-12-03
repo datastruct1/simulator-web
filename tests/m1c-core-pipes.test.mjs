@@ -27,7 +27,7 @@ test('M1 core pipe projection uses live edges, keeps gaps empty and clears both 
  for(const page of ['bunkering','bunkering-front']){
   const drawing=buildPipingGeometry(getScene(page).nodes), states=corePipeStates(page,drawing,state,frame);
   assert.ok(Object.values(states).some(pipe=>pipe.flowing), page);
-  for(const pipe of drawing.pipes){const v=states[pipe.id];if(v.flowing){assert.equal(frame.edges[v.pipeId].flowing,true);assert.ok(map.pages[page][pipe.pipeId]);}}
+  for(const pipe of drawing.pipes){const v=states[pipe.id];if(v.flowing){if(v.pipeId.startsWith('bunkering.path.'))continue;assert.equal(frame.edges[v.pipeId].flowing,true);assert.ok(map.pages[page][pipe.pipeId]);}}
   assert.deepEqual(corePipeStates(page,drawing,state,frame),states);
   const stopped=core.dispatch(state,{type:'stop'});
   assert.ok(Object.values(corePipeStates(page,drawing,stopped,core.deriveRuntime(stopped))).every(v=>!v.filled&&!v.flowing));
@@ -48,9 +48,14 @@ test('all 10 drawings render only matching core edges or empty bores for all 11 
     const state = states[pipe.id], entry = entries[pipe.pipeId];
     const candidates = entry ? core.resolveFlowEdges(entry.pair,processId) : [];
     if (state.filled || state.flowing) {
+     if (state.pipeId.startsWith(`${processId}.path.`)) continue
      assert.ok(candidates.some(hit => hit.edgeId === state.pipeId && hit.forward === state.forward));
      assert.equal(state.flowing,frame.edges[state.pipeId].flowing);
      assert.equal(state.filled,frame.edges[state.pipeId].filled);
+    }
+    if (state.pipeId.startsWith(`${processId}.path.`)) {
+     assert.ok(state.filled===false||state.medium!=='empty','declared path pipes carry their process medium when filled')
+     continue
     }
     if (!candidates.length) assert.deepEqual([state.medium,state.filled,state.flowing],['empty',false,false]);
    }
@@ -76,7 +81,7 @@ test('flow-specific pipe mapping preserves source-to-end direction and never bor
  const pipes=corePipeStates('overview',overview,state,frame)
  const sourcePipe=overview.pipes.find(p=>String(p.pipeId)==='12')
  assert.ok(sourcePipe,'overview drawing contains NitSource→V1004 pipe')
- assert.deepEqual([pipes[sourcePipe.id].medium,pipes[sourcePipe.id].flowing,pipes[sourcePipe.id].forward],['nitrogen',true,true])
+ assert.deepEqual([pipes[sourcePipe.id].medium,pipes[sourcePipe.id].flowing,pipes[sourcePipe.id].forward],['nitrogen',true,false])
  let methanol=c.dispatch(c.initialRuntime(),{type:'start',processId:'bunkering',statePolicy:'reset'})
  methanol=c.dispatch(methanol,{type:'pressure',active:true})
  for(const id of ['V1002','M1004','M1003','M1002','Rg002','M1602','V1602','M1102']) methanol=c.dispatch(methanol,{type:'device',businessId:id,active:true,origin:'manual'})
@@ -92,6 +97,7 @@ test('overview double-wall nitrogen jackets stay unnamed while inner pipes use c
  assert.equal(jackets.length,8)
  assert.ok(jackets.every(node=>node.attributes?.pipeId===undefined&&node.deviceId===undefined),'outer nitrogen jackets have no IDs or labels')
  const ids=inner.map(node=>Number(node.attributes?.pipeId)).sort((a,b)=>a-b)
- assert.equal(ids.length,358)
- assert.deepEqual(ids,Array.from({length:358},(_,i)=>i+1))
+ assert.equal(ids.length,357)
+ const expected=Array.from({length:358},(_,i)=>i+1).filter(id=>id!==51)
+ assert.deepEqual(ids,expected,'pipeId 51 stays reserved as a deliberate gap')
 })

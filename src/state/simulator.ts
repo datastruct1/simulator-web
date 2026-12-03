@@ -249,6 +249,12 @@ function startFlow(flowId: string, auto = true, confirmed = false): boolean {
       state.demoStepName = ''
       demoElapsed = 0
       demoSteps = [...demoStepsForProcess(flowId)]
+      // 废液回收：两条泵支路随机启动一条或两条（文档要求）
+      if (flowId === 'recovery-waste') {
+        const roll = Math.random()
+        const dropped = roll < 1 / 3 ? 'P202' : roll < 2 / 3 ? 'P201' : ''
+        if (dropped) demoSteps = demoSteps.filter(step => !(step.equipment.length === 1 && (dropped === 'P201' ? ['V1501', 'P201', 'D1501'] : ['V1502', 'P202', 'D1502']).includes(step.equipment[0]!)))
+      }
       if (state.autoDemo) { revolutionSession.dispatch({type:'pressure', active:true}); advanceDemo() }
       if (state.speed <= 0) state.speed = 1
       navigate(flow.page); closeModal(); record(`Revolution core start: ${flow.name}`); notify(`${flow.name} 已由 Revolution 核心启动。`, 'success')
