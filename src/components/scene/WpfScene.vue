@@ -26,7 +26,7 @@ const emit = defineEmits<{
   operate: [node: SceneNode]
   action: [command: string, node?: SceneNode]
 }>()
-const devMode = import.meta.env.DEV
+const devMode = import.meta.env.DEV || (typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug'))
 const uid = `wpf-${useId().replace(/[^a-z0-9_-]/gi, '')}`
 const scene = computed(() => getScene(props.sceneId))
 const freeManual = computed(() => props.flowId === '__manual__')
