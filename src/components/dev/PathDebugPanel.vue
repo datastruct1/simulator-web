@@ -20,32 +20,35 @@ async function copy() {
 }
 
 const STORAGE_POS = 'simulator_web.pathDebug.pos.v1'
-const pos = ref<{ x: number; y: number } | null>(readPos())
 function readPos(): { x: number; y: number } | null {
   try { const raw = localStorage.getItem(STORAGE_POS); return raw ? JSON.parse(raw) : null } catch { return null }
 }
-let drag: { sx: number; sy: number; x: number; y: number } | null = null
+const pos = ref<{ x: number; y: number }>(readPos() ?? { x: Math.max(12, window.innerWidth - 404), y: 12 })
+let drag: { dx: number; dy: number } | null = null
 function startDrag(event: PointerEvent) {
-  const current = pos.value ?? { x: 0, y: 0 }
-  drag = { sx: event.clientX, sy: event.clientY, x: current.x, y: current.y }
-  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  drag = { dx: event.clientX - pos.value.x, dy: event.clientY - pos.value.y }
+  window.addEventListener('pointermove', onDrag)
+  window.addEventListener('pointerup', endDrag, { once: true })
+  window.addEventListener('pointercancel', endDrag, { once: true })
   event.preventDefault()
 }
 function onDrag(event: PointerEvent) {
   if (!drag) return
   pos.value = {
-    x: Math.max(-window.innerWidth + 140, Math.min(40, drag.x + event.clientX - drag.sx)),
-    y: Math.max(-window.innerHeight + 120, Math.min(window.innerHeight - 120, drag.y + event.clientY - drag.sy)),
+    x: Math.max(0, Math.min(window.innerWidth - 80, event.clientX - drag.dx)),
+    y: Math.max(0, Math.min(window.innerHeight - 60, event.clientY - drag.dy)),
   }
 }
 function endDrag() {
   drag = null
-  try { localStorage.setItem(STORAGE_POS, JSON.stringify(pos.value ?? { x: 0, y: 0 })) } catch { /* ignore */ }
+  window.removeEventListener('pointermove', onDrag)
+  try { localStorage.setItem(STORAGE_POS, JSON.stringify(pos.value)) } catch { /* ignore */ }
 }
 </script>
 
 <template>
-  <div class="path-debug" data-testid="path-debug" :style="pos ? { transform: `translate(${pos.x}px, ${pos.y}px)` } : undefined">
+  <Teleport to="body">
+  <div class="path-debug" data-testid="path-debug"><div class="pd-window" :style="{ left: pos.x + 'px', top: pos.y + 'px' }">
     <button type="button" class="pd-toggle" @click="toggleDebug()">{{ pathDebug.open ? '关闭调试' : '调试:路径' }}</button>
     <div v-if="pathDebug.open" class="pd-panel">
       <div class="pd-drag" @pointerdown.stop.prevent="startDrag" @pointermove.stop="onDrag" @pointerup="endDrag" @pointercancel="endDrag" title="拖动面板">⋮⋮ 调试面板</div>
@@ -91,15 +94,16 @@ function endDrag() {
       </div>
       <textarea class="pd-output" readonly :value="output" rows="9" placeholder="点击“输出”生成路径与映射文本" />
     </div>
-  </div>
+  </div></div>
+  </Teleport>
 </template>
 
 <style scoped>
 .pd-unmapped{display:flex;flex-direction:column;gap:4px}.pd-um-list{display:flex;flex-wrap:wrap;gap:4px;max-height:18vh;overflow:auto}.pd-um-list button{border:1px solid #e0a9c8;background:#fff2f9;color:#a1146b;border-radius:3px;padding:1px 6px;cursor:pointer;font-size:11px;font-family:ui-monospace,monospace}.pd-um-list button.on{background:#ff2d95;border-color:#ff2d95;color:#fff}
-.path-debug{position:absolute;right:10px;top:10px;will-change:left,top;z-index:20;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12px}
+.path-debug{position:fixed;inset:0;z-index:2147483647;pointer-events:none}.pd-window{position:absolute;width:380px;display:flex;flex-direction:column;align-items:stretch;gap:6px;font-size:12px;pointer-events:auto;will-change:left,top}
 .pd-toggle{background:#243b53;color:#fff;border:0;border-radius:4px;padding:5px 9px;cursor:pointer;opacity:.85}
 .pd-drag{cursor:move;user-select:none;color:#4c6b88;font-size:11px;letter-spacing:1px;padding:2px 0 4px;border-bottom:1px dashed #cfe0ee;margin-bottom:2px;touch-action:none}
-.pd-panel{width:380px;background:#fffffff5;border:1px solid #9bb7d4;border-radius:6px;box-shadow:0 4px 18px #1d3550;padding:8px;display:flex;flex-direction:column;gap:6px;max-height:82vh;overflow:auto}
+.pd-panel{width:100%;background:#fffffff5;border:1px solid #9bb7d4;border-radius:6px;box-shadow:0 4px 18px #1d3550;padding:8px;display:flex;flex-direction:column;gap:6px;max-height:82vh;overflow:auto}
 .pd-row{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .pd-row button{border:1px solid #a9c0d8;background:#f2f8ff;border-radius:4px;padding:3px 7px;cursor:pointer;font-size:11px}
 .pd-row button.on{background:#d7ecff;border-color:#5f9fd8;font-weight:600}

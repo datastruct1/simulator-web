@@ -263,10 +263,6 @@ function symbolAction(command: string, node: SceneNode, value?: string | number 
 }
 const isPipe = (node: SceneNode) => node.kind === 'pipe' || node.kind === 'hose'
 const canGlow = (node: SceneNode) => !isPipe(node) && isInteractiveNode(node)
-function enterPipe(event: MouseEvent, node: SceneNode) {
-  if (dragging.value || menu.value) return
-  hover.value = { node, ...localPoint(event) }
-}
 watch(() => pathDebug.picks.map(pick => `${pick.id}:${pick.forward}`).join('|'), () => {
   for (const pick of pathDebug.picks) {
     if (pick.kind !== 'pipe') continue
@@ -402,7 +398,7 @@ defineExpose({ fit, zoomIn, zoomOut, focusDevice, zoomToRegion })
         <g :transform="`translate(${transform.x} ${transform.y}) scale(${transform.scale})`" class="diagram-content">
           <rect :width="scene.width" :height="scene.height" :fill="scene.background" @dblclick.prevent="doubleClick" @click="menu = undefined; selectedNodeId = undefined" @contextmenu.prevent="menu = undefined" />
           <template v-for="layer in sceneLayers" :key="layer.id">
-            <PipeLayer v-if="layer.id === 'equipment'" :drawing="pipeDrawing" :states="pipeStates" @pipe-hover="enterPipe" @pipe-leave="hover = undefined" @pipe-pick="onPipePick" :focus-id="pathDebug.focus ?? undefined" />
+            <PipeLayer v-if="layer.id === 'equipment'" :drawing="pipeDrawing" :states="pipeStates" @pipe-pick="onPipePick" :focus-id="pathDebug.focus ?? undefined" />
           <g v-for="node in layer.nodes" :key="node.id" :transform="nodeTransform(node)" :style="(pathDebug.mode === 'pick') && isPipe(node) ? { pointerEvents: 'none' } : undefined" :class="['scene-node', { interactive: isInteractiveNode(node), highlighted: isHighlighted(node), 'device-glow': canGlow(node) && ((hover && canGlow(hover.node) ? hover.node.id : selectedNodeId) === node.id), faulted: deviceFor(node)?.error }]" :data-node-id="node.id" :data-device-id="node.deviceId" :data-runtime-device-id="deviceFor(node)?.id" :data-node-kind="node.kind" :data-pipe-id="pipeStates[node.id]?.pipeId" :data-blocked-by="pipeStates[node.id]?.blockedBy" :data-medium="pipeStates[node.id]?.medium" :data-filled="pipeStates[node.id]?.filled" :data-flowing="pipeStates[node.id]?.flowing" :role="isInteractiveNode(node) ? 'button' : undefined" :tabindex="isInteractiveNode(node) ? 0 : undefined" :aria-label="isInteractiveNode(node) ? ariaLabel(node) : undefined" :aria-disabled="!freeManual && deviceFor(node)?.enabled === false ? 'true' : undefined" @click.capture="selectComponent(node)" @click.stop="activate(node)" @keydown.enter.stop.prevent="activate(node)" @keydown.space.stop.prevent="activate(node)" @mouseenter="enterNode($event, node)" @mousemove="enterNode($event, node)" @mouseleave="hover = undefined" @focus="focusNode(node)" @blur="hover = undefined" @contextmenu.stop.prevent="rightClick($event, node)">
             <rect v-if="isInteractiveNode(node)" class="node-hit-area" :x="node.width < 12 ? (node.width - 12) / 2 : 0" :y="node.height < 12 ? (node.height - 12) / 2 : 0" :width="Math.max(12, node.width)" :height="Math.max(12, node.height)" fill="transparent" />
             <SceneSymbol v-if="!['pipe', 'hose'].includes(node.kind)" :node="node" :device="deviceFor(node)" :running="running" :uid="uid" :station-type="stationType" :free-manual="freeManual" @action="(command, value) => symbolAction(command, node, value)" />

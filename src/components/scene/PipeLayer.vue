@@ -8,7 +8,7 @@ import { isHiddenPipeByDebug } from '../../dev/pathDebug'
 import { samplePipe } from './pipingGeometry'
 
 const props = defineProps<{ drawing: PipeDrawing; states: Readonly<Record<string, PipeVisualState>>; focusId?: string }>()
-const emit = defineEmits<{ pipeHover: [event: MouseEvent, node: SceneNode]; pipeLeave: []; pipePick: [nodeId: string, pipeId: string, label: string, forward: boolean | undefined] }>()
+const emit = defineEmits<{ pipePick: [nodeId: string, pipeId: string, label: string, forward: boolean | undefined] }>()
 const media = new Map(MEDIA.map(item => [item.id, item]))
 const rows = computed(() => props.drawing.pipes.filter(shape => !isHiddenPipeByDebug(shape.id)).map(shape => {
   const state = props.states[shape.id]
@@ -63,9 +63,7 @@ const rows = computed(() => props.drawing.pipes.filter(shape => !isHiddenPipeByD
     </g>
     <g class="pipe-interactions">
       <template v-for="row in rows.filter(item => !item.doubleWall)" :key="`interaction-${row.shape.id}`">
-        <path class="pipe-hit-target" :d="row.path" :stroke-width="row.shape.diameter + (row.shape.soft ? 30 : 22)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id" @mouseenter="emit('pipeHover', $event, row.shape.node)" @mousemove="emit('pipeHover', $event, row.shape.node)" @mouseleave="emit('pipeLeave')" @click.stop="emit('pipePick', row.shape.id, row.shape.pipeId || row.shape.id, row.shape.node.label || row.shape.node.id, row.direction)" />
-        <path class="pipe-highlight" :d="row.path" :stroke-width="row.shape.diameter + 5" />
-        <path v-if="row.focused" class="pipe-focus" :d="row.path" :stroke-width="row.shape.diameter + 10" />
+        <path class="pipe-hit-target" :d="row.path" :stroke-width="row.shape.diameter + (row.shape.soft ? 30 : 22)" :data-pipe-hit-id="row.shape.pipeId || row.shape.id" @click.stop="emit('pipePick', row.shape.id, row.shape.pipeId || row.shape.id, row.shape.node.label || row.shape.node.id, row.direction)" />
       </template>
     </g>
   </g>
@@ -77,7 +75,7 @@ const rows = computed(() => props.drawing.pipes.filter(shape => !isHiddenPipeByD
 .pipe-shells .pipe-rubber-shell{stroke:#343d44}
 .pipe-empty-bores path{stroke:#e8eff3}
 .pipe-empty-bores .pipe-rubber-bore{stroke:#30383c}
-.pipe-shells,.double-wall-jackets,.pipe-empty-bores,.hose-flanges{pointer-events:none}.pipe-fills,.pipe-motions,.pipe-bridge{pointer-events:none}.pipe-interactions{pointer-events:none}.pipe-hit-target{fill:none;stroke:transparent;stroke-linecap:round;pointer-events:stroke;cursor:pointer}.pipe-highlight{fill:none;stroke:#00d5ff;opacity:0;pointer-events:none;filter:drop-shadow(0 0 3px #00cfff)}.pipe-hit-target:hover + .pipe-highlight{opacity:.95}.pipe-focus{fill:none;stroke:#ff2d95;opacity:.95;pointer-events:none;filter:drop-shadow(0 0 6px #ff2d95)}
+.pipe-shells,.double-wall-jackets,.pipe-empty-bores,.hose-flanges{pointer-events:none}.pipe-fills,.pipe-motions,.pipe-bridge{pointer-events:none}.pipe-interactions{pointer-events:none}.pipe-hit-target{fill:none;stroke:transparent;stroke-linecap:round;pointer-events:stroke;cursor:pointer}.pipe-focus{fill:none;stroke:#ff2d95;opacity:.95;pointer-events:none;filter:drop-shadow(0 0 6px #ff2d95)}
 .pipe-flow{stroke-dasharray:8 18;stroke-dashoffset:var(--pipe-phase,0px);animation:pipe-motion 1.15s linear infinite;opacity:.82}
 .pipe-flow.reverse{animation-direction:reverse}
 .pipe-bridge path:first-child{stroke-linecap:butt}

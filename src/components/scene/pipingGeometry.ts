@@ -85,8 +85,8 @@ function createPipe(node: SceneNode, nominalDiameter: number): WorkingPipe {
   let start = rotated({ x: vertical ? node.x + node.width / 2 : node.x, y: vertical ? node.y : node.y + node.height / 2 }, node)
   let end = rotated({ x: vertical ? node.x + node.width / 2 : node.x + node.width, y: vertical ? node.y + node.height : node.y + node.height / 2 }, node)
   let path = `M ${xy(start)} L ${xy(end)}`
-  if (curved && !soft) ({ path, start, end } = nativeBend(node))
-  if (soft) {
+  if (curved && (!soft || node.id.startsWith('recovery-'))) ({ path, start, end } = nativeBend(node))
+  if (soft && !node.id.startsWith('recovery-')) {
     const y = node.y + node.height * 0.26
     start = rotated({ x: node.x, y }, node); end = rotated({ x: node.x + node.width, y }, node)
   }
@@ -101,9 +101,9 @@ function fitConnectors(pipes: WorkingPipe[]) {
     'overview-hose-13': ['overview-pipe-211', 'overview-pipe-212', 1],
     'overview-hose-8': ['overview-pipe-235', 'overview-pipe-234', 1],
     'bunkering-front-hose-1': ['bunkering-front-pipe-21', 'bunkering-front-pipe-22', 1],
-    'recovery-hose-6': ['recovery-pipe-31', 'recovery-pipe-30', 1],
-    'recovery-hose-7': ['recovery-pipe-30', 'recovery-pipe-26', 1],
-    'recovery-hose-8': ['recovery-pipe-33', 'recovery-pipe-19', 1],
+    'recovery-bend-1': ['recovery-pipe-33', 'recovery-pipe-19', 1],
+    'recovery-bend-2': ['recovery-pipe-31', 'recovery-pipe-30', 1],
+    'recovery-bend-3': ['recovery-pipe-30', 'recovery-pipe-26', -1],
     'overview-hose-23': ['overview-pipe-273', 'overview-pipe-272', 1],
     'overview-hose-24': ['overview-pipe-272', 'overview-pipe-266', 1],
     'lfss-hose-1': ['lfss-pipe-132', 'lfss-pipe-10', 1],
@@ -136,9 +136,7 @@ function fitConnectors(pipes: WorkingPipe[]) {
       continue
     }
     if (['overview-hose-8', 'overview-hose-9', 'overview-hose-10', 'overview-hose-12', 'overview-hose-13', 'overview-hose-23', 'overview-hose-24', 'overview-engine-bridge'].includes(pipe.node.id)) continue
-    if (pipe.node.id.startsWith('recovery-') && pipe.node.kind === 'hose' && !pipe.soft) {
-      continue
-    }
+
     const pad = Math.min(90, Math.max(pipe.diameter * 5, Math.min(pipe.node.width, pipe.node.height) * 0.65))
     const candidates = lines.filter(line => compatible(pipe, line)).flatMap(ports).filter(port => port.point.x >= pipe.node.x - pad && port.point.x <= pipe.node.x + pipe.node.width + pad && port.point.y >= pipe.node.y - pad && port.point.y <= pipe.node.y + pipe.node.height + pad)
     const ranked = (point: PipePoint) => [...candidates].sort((a, b) => distance(a.point, point) - distance(b.point, point))
@@ -309,6 +307,7 @@ export function buildPipingGeometry(nodes: readonly SceneNode[]): PipeDrawing {
     if (['overview-pipe-254', 'overview-pipe-256'].includes(pipe.node.id)) pipe.start.x = 658.5
     if (['recovery-pipe-15', 'recovery-pipe-17'].includes(pipe.node.id)) pipe.end.x = 875.5
     if (['recovery-pipe-14', 'recovery-pipe-16'].includes(pipe.node.id)) pipe.start.x = 875.5
+
   }
   const counts = filletCorners(pipes)
   const result = pipes.map(pipe => {

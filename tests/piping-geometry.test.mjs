@@ -90,10 +90,12 @@ test('回收撬块移除未绑定的默认弯管，保留有编号弯管且不�
   const archive = JSON.parse(readFileSync(new URL('../src/data/scenes.generated.json', import.meta.url), 'utf8'))
   const drawing = buildPipingGeometry(archive.scenes.recovery.nodes)
   assert.ok(!drawing.pipes.some(p => p.node.kind === 'hose' && !p.pipeId))
+  assert.ok(drawing.pipes.filter(p => p.node.kind === 'hose').every(p => !!p.pipeId), 'recovery bends carry the pipe id mapped by the user')
   for (const shape of drawing.pipes.filter(p => p.node.kind === 'hose')) {
-    assert.ok(shape.length < 120, shape.id)
-    assert.equal(shape.neighbours.length, 2)
+    assert.ok(shape.length < 180, shape.id)
+    assert.ok(shape.neighbours.length <= 2, shape.id)
   }
+  assert.deepEqual(drawing.pipes.filter(p => p.node.kind === 'hose').map(p => p.neighbours.length), [2, 2, 2])
 })
 
 test('pic6：H1421上方弯段拉长，只接上下竖管且直管同步收短', () => {

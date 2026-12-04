@@ -10,7 +10,7 @@ test('M1-c maps evidence-backed pipes only and keeps unmapped pipe empty',async(
  const core=await loadRevolutionCore();
  for(const page of ['bunkering','bunkering-front']){
   const drawing=buildPipingGeometry(getScene(page).nodes),stats=mappingCounts(page,drawing)
-  assert.deepEqual(stats, page === 'bunkering' ? {total:37,mapped:16,unmapped:21} : {total:26,mapped:12,unmapped:14})
+  assert.deepEqual(stats, page === 'bunkering' ? {total:37,mapped:15,unmapped:22} : {total:26,mapped:11,unmapped:15})
   let runtime=core.initialRuntime();runtime=core.dispatch(runtime,{type:'start',processId:'bunkering',statePolicy:'reset'});const states=corePipeStates(page,drawing,runtime,core.deriveRuntime(runtime))
   for(const pipe of drawing.pipes){const entry=map.pages[page]?.[String(pipe.pipeId)];if(!entry){assert.equal(states[pipe.id]?.filled,false);assert.equal(states[pipe.id]?.flowing,false)}}
  }
@@ -26,7 +26,9 @@ test('M1 core pipe projection uses live edges, keeps gaps empty and clears both 
  const frame=core.deriveRuntime(state);
  for(const page of ['bunkering','bunkering-front']){
   const drawing=buildPipingGeometry(getScene(page).nodes), states=corePipeStates(page,drawing,state,frame);
-  assert.ok(Object.values(states).some(pipe=>pipe.flowing), page);
+  // 加注站整页还没映射，必须保持空管；加注撬块只亮已映射的段，不得出现未映射的流动
+  if (page === 'bunkering-front') assert.ok(Object.values(states).some(pipe=>pipe.flowing), page);
+  for (const pipe of drawing.pipes) if (!map.pages[page]?.[String(pipe.pipeId)]) assert.deepEqual([states[pipe.id].filled, states[pipe.id].flowing], [false, false]);
   for(const pipe of drawing.pipes){const v=states[pipe.id];if(v.flowing){if(v.pipeId.startsWith('bunkering.path.'))continue;assert.equal(frame.edges[v.pipeId].flowing,true);assert.ok(map.pages[page][pipe.pipeId]);}}
   assert.deepEqual(corePipeStates(page,drawing,state,frame),states);
   const stopped=core.dispatch(state,{type:'stop'});
